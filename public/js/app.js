@@ -12,7 +12,7 @@ import {
   revealAllWords,
   revealWord,
 } from './practice.js';
-import { getYouTubeEmbedUrl, normalizeYouTubeUrl } from './youtube.js';
+import { getYouTubeEmbedUrl, getYouTubeVideoId, normalizeYouTubeUrl } from './youtube.js';
 
 const state = {
   songs: loadSongs(localStorage),
