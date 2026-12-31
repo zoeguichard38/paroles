@@ -8,6 +8,7 @@ Une petite application web pour gérer tes chansons et leurs paroles.
 - Associer un lien YouTube à une chanson et lancer la vidéo dans le mode entraînement
 - Rechercher dans les titres, les artistes et les paroles
 - S’entraîner avec des mots masqués à différents niveaux de difficulté
+- Jouer en choisissant les points de la chanson : environ 1 mot masqué pour 5 points (10 points = 2 mots, 50 points = 10 mots)
 - Révéler les mots un par un ou toutes les paroles d’un coup
 - Sauvegarder la bibliothèque dans le stockage local du navigateur
 

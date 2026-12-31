@@ -23,6 +23,7 @@
         <p class="hero-copy">Ajoute tes chansons préférées, garde leurs paroles au même endroit et transforme-les en exercices.</p>
         <div class="hero-actions">
           <button class="button button-primary" id="start-practice" type="button">Commencer à s’entraîner</button>
+          <button class="button button-secondary" id="start-game" type="button">Jouer</button>
           <a class="text-link" href="#library">Voir ma bibliothèque</a>
         </div>
       </section>
@@ -44,21 +45,32 @@
       <section class="practice" id="practice" aria-labelledby="practice-title" hidden>
         <div class="section-heading">
           <div>
-            <p class="eyebrow">Mode entraînement</p>
+            <p class="eyebrow" id="practice-eyebrow">Mode entraînement</p>
             <h2 id="practice-title"></h2>
             <p class="song-artist" id="practice-artist"></p>
           </div>
           <button class="icon-button" id="close-practice" type="button" aria-label="Fermer l’entraînement">×</button>
         </div>
         <div class="practice-toolbar">
-          <label class="difficulty-field">
-            Difficulté
-            <select id="difficulty">
-              <option value="0.15">Facile</option>
-              <option value="0.3" selected>Moyen</option>
-              <option value="0.5">Difficile</option>
-            </select>
-          </label>
+          <div class="practice-controls">
+            <div class="mode-switch" role="group" aria-label="Choisir le mode">
+              <button class="button button-secondary" id="practice-mode" type="button" aria-pressed="true">Entraînement</button>
+              <button class="button button-secondary" id="game-mode" type="button" aria-pressed="false">Jeu</button>
+            </div>
+            <label class="difficulty-field" id="difficulty-field">
+              Difficulté
+              <select id="difficulty">
+                <option value="0.15">Facile</option>
+                <option value="0.3" selected>Moyen</option>
+                <option value="0.5">Difficile</option>
+              </select>
+            </label>
+            <label class="difficulty-field" id="game-points-field" hidden>
+              Points
+              <input id="game-points" type="number" min="0" step="1" value="10" />
+            </label>
+            <p class="game-points-preview" id="game-points-preview" hidden></p>
+          </div>
           <div class="practice-actions">
             <button class="button button-secondary" id="remask" type="button">Masquer à nouveau</button>
             <button class="button button-secondary" id="reveal-all" type="button">Tout révéler</button>

@@ -19,15 +19,11 @@ export function tokenizeLyrics(lyrics) {
   return tokens;
 }
 
-export function createPractice(lyrics, density = 0.3, random = Math.random) {
-  const tokens = tokenizeLyrics(lyrics);
+function maskTokens(tokens, hiddenCount, random) {
   const wordIndexes = tokens
     .map((token, index) => (token.type === 'word' ? index : -1))
     .filter((index) => index !== -1);
-  const normalizedDensity = Math.min(1, Math.max(0, density));
-  const hiddenCount = wordIndexes.length === 0
-    ? 0
-    : Math.min(wordIndexes.length, Math.max(1, Math.round(wordIndexes.length * normalizedDensity)));
+  const normalizedHiddenCount = Math.min(wordIndexes.length, Math.max(0, hiddenCount));
   const shuffledIndexes = [...wordIndexes];
 
   for (let index = shuffledIndexes.length - 1; index > 0; index -= 1) {
@@ -38,12 +34,41 @@ export function createPractice(lyrics, density = 0.3, random = Math.random) {
     ];
   }
 
-  const hiddenIndexes = new Set(shuffledIndexes.slice(0, hiddenCount));
+  const hiddenIndexes = new Set(shuffledIndexes.slice(0, normalizedHiddenCount));
   return tokens.map((token, index) =>
     token.type === 'word' && hiddenIndexes.has(index)
       ? { ...token, hidden: true, revealed: false }
       : token,
   );
+}
+
+export function countWords(lyrics) {
+  return tokenizeLyrics(lyrics).filter((token) => token.type === 'word').length;
+}
+
+export function getMissingWordCount(points, totalWords) {
+  const numericPoints = Number(points);
+  const normalizedPoints = Number.isFinite(numericPoints) ? Math.max(0, numericPoints) : 0;
+  const requestedCount = normalizedPoints === 0
+    ? 0
+    : Math.max(1, Math.round(normalizedPoints / 5));
+  return Math.min(Math.max(0, totalWords), requestedCount);
+}
+
+export function createGame(lyrics, points, random = Math.random) {
+  const tokens = tokenizeLyrics(lyrics);
+  const totalWords = tokens.filter((token) => token.type === 'word').length;
+  return maskTokens(tokens, getMissingWordCount(points, totalWords), random);
+}
+
+export function createPractice(lyrics, density = 0.3, random = Math.random) {
+  const tokens = tokenizeLyrics(lyrics);
+  const totalWords = tokens.filter((token) => token.type === 'word').length;
+  const normalizedDensity = Math.min(1, Math.max(0, density));
+  const hiddenCount = totalWords === 0
+    ? 0
+    : Math.min(totalWords, Math.max(1, Math.round(totalWords * normalizedDensity)));
+  return maskTokens(tokens, hiddenCount, random);
 }
 
 export function revealWord(tokens, tokenIndex) {

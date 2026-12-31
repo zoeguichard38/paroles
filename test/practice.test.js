@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  countWords,
+  createGame,
   createPractice,
+  getMissingWordCount,
   getPracticeProgress,
   revealAllWords,
   revealWord,
@@ -24,6 +27,22 @@ test('masque le nombre de mots demandé', () => {
 
   assert.equal(getPracticeProgress(tokens).total, 2);
   assert.equal(tokens.filter((token) => token.hidden).length, 2);
+});
+
+test('convertit les points en nombre de mots masqués', () => {
+  assert.equal(countWords('One two three'), 3);
+  assert.equal(getMissingWordCount(10, 20), 2);
+  assert.equal(getMissingWordCount(50, 20), 10);
+  assert.equal(getMissingWordCount(50, 4), 4);
+  assert.equal(getMissingWordCount(0, 20), 0);
+});
+
+test('crée une partie avec le nombre exact de mots masqués', () => {
+  const tokens = createGame('One two three four', 10, () => 0);
+  assert.equal(getPracticeProgress(tokens).total, 2);
+
+  const lyrics = Array.from({ length: 20 }, (_, index) => `mot${index}`).join(' ');
+  assert.equal(getPracticeProgress(createGame(lyrics, 50, () => 0)).total, 10);
 });
 
 test('révèle les mots un par un puis tous les mots', () => {

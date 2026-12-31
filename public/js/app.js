@@ -7,7 +7,10 @@ import {
   updateSong,
 } from './store.js';
 import {
+  countWords,
+  createGame,
   createPractice,
+  getMissingWordCount,
   getPracticeProgress,
   revealAllWords,
   revealWord,
@@ -28,18 +31,26 @@ const elements = {
   dialog: document.querySelector('#song-dialog'),
   dialogTitle: document.querySelector('#dialog-title'),
   difficulty: document.querySelector('#difficulty'),
+  difficultyField: document.querySelector('#difficulty-field'),
   form: document.querySelector('#song-form'),
+  gameMode: document.querySelector('#game-mode'),
+  gamePoints: document.querySelector('#game-points'),
+  gamePointsField: document.querySelector('#game-points-field'),
+  gamePointsPreview: document.querySelector('#game-points-preview'),
   practice: document.querySelector('#practice'),
+  practiceEyebrow: document.querySelector('#practice-eyebrow'),
   practiceArtist: document.querySelector('#practice-artist'),
   practiceLyrics: document.querySelector('#practice-lyrics'),
   practiceMessage: document.querySelector('#practice-message'),
   practiceProgress: document.querySelector('#practice-progress'),
   practiceTitle: document.querySelector('#practice-title'),
   practiceVideo: document.querySelector('#practice-video'),
+  practiceMode: document.querySelector('#practice-mode'),
   remask: document.querySelector('#remask'),
   revealAll: document.querySelector('#reveal-all'),
   closePractice: document.querySelector('#close-practice'),
   search: document.querySelector('#search'),
+  startGame: document.querySelector('#start-game'),
   startPractice: document.querySelector('#start-practice'),
   songArtist: document.querySelector('#song-artist'),
   songList: document.querySelector('#song-list'),
@@ -76,11 +87,31 @@ function songCard(song) {
       </div>
       <div class="song-actions">
         <button class="button button-secondary" type="button" data-action="practice" data-id="${songId}">S’entraîner</button>
+        <button class="button button-secondary" type="button" data-action="game" data-id="${songId}">Jouer</button>
         <button class="icon-button" type="button" data-action="edit" data-id="${songId}" aria-label="Modifier ${songTitle}">✎</button>
         <button class="icon-button" type="button" data-action="delete" data-id="${songId}" aria-label="Supprimer ${songTitle}">×</button>
       </div>
     </article>
   `;
+}
+
+function getGamePoints() {
+  return Math.max(0, Number(elements.gamePoints.value) || 0);
+}
+
+function updateGamePointsPreview() {
+  const isGame = state.practice?.mode === 'game';
+  elements.gamePointsPreview.hidden = !isGame;
+  if (!isGame) {
+    return;
+  }
+
+  const song = state.songs.find((item) => item.id === state.practice.songId);
+  const totalWords = song ? countWords(song.lyrics) : 0;
+  const points = getGamePoints();
+  const missingCount = getMissingWordCount(points, totalWords);
+  const label = missingCount === 1 ? 'mot masqué' : 'mots masqués';
+  elements.gamePointsPreview.textContent = `${missingCount} ${label} pour ${points} points`;
 }
 
 function clearPracticeVideo() {
@@ -106,7 +137,15 @@ function renderPractice() {
 
   const progress = getPracticeProgress(state.practice.tokens);
   const embedUrl = getYouTubeEmbedUrl(song.youtubeUrl);
+  const isGame = state.practice.mode === 'game';
   elements.practice.hidden = false;
+  elements.practiceEyebrow.textContent = isGame ? 'Mode jeu' : 'Mode entraînement';
+  elements.practiceMode.setAttribute('aria-pressed', String(!isGame));
+  elements.gameMode.setAttribute('aria-pressed', String(isGame));
+  elements.difficultyField.hidden = isGame;
+  elements.gamePointsField.hidden = !isGame;
+  elements.remask.textContent = isGame ? 'Rejouer' : 'Masquer à nouveau';
+  updateGamePointsPreview();
   elements.practiceTitle.textContent = song.title;
   elements.practiceArtist.textContent = song.artist ? `— ${song.artist}` : '';
   if (embedUrl) {
@@ -130,12 +169,14 @@ function renderPractice() {
   }).join('');
   elements.practiceProgress.textContent = progress.total === 0
     ? ''
-    : `${progress.revealed} / ${progress.total} mots révélés`;
+    : `${progress.revealed} / ${progress.total} mots révélés${isGame ? ` · ${state.practice.points} points` : ''}`;
   elements.practiceMessage.textContent = progress.total === 0
     ? 'Cette chanson ne contient pas de mots à masquer.'
     : progress.remaining === 0
       ? 'Bravo, toutes les paroles sont révélées !'
-      : 'Clique sur un mot masqué pour le révéler.';
+      : isGame
+        ? 'Clique sur les mots masqués. Modifie les points puis Rejoue pour changer la difficulté.'
+        : 'Clique sur un mot masqué pour le révéler.';
   elements.revealAll.disabled = progress.remaining === 0;
 }
 
@@ -183,16 +224,24 @@ function closeDialog() {
   state.editingId = null;
 }
 
-function startPractice(songId) {
+function startPractice(songId, mode = 'practice') {
   const song = state.songs.find((item) => item.id === songId);
   if (!song) {
     return;
   }
 
+  const points = getGamePoints();
   state.practice = {
     songId,
-    tokens: createPractice(song.lyrics, Number(elements.difficulty.value)),
+    mode,
+    points,
+    tokens: mode === 'game'
+      ? createGame(song.lyrics, points)
+      : createPractice(song.lyrics, Number(elements.difficulty.value)),
   };
+  if (mode === 'game') {
+    elements.gamePoints.value = String(points);
+  }
   renderPractice();
   elements.practice.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
@@ -212,18 +261,41 @@ elements.startPractice.addEventListener('click', () => {
   }
   startPractice(state.songs[0].id);
 });
+elements.startGame.addEventListener('click', () => {
+  if (state.songs.length === 0) {
+    openDialog();
+    return;
+  }
+  startPractice(state.songs[0].id, 'game');
+});
+elements.practiceMode.addEventListener('click', () => {
+  if (state.practice) {
+    startPractice(state.practice.songId, 'practice');
+  }
+});
+elements.gameMode.addEventListener('click', () => {
+  if (state.practice) {
+    startPractice(state.practice.songId, 'game');
+  }
+});
+elements.gamePoints.addEventListener('input', updateGamePointsPreview);
+elements.gamePoints.addEventListener('change', () => {
+  if (state.practice?.mode === 'game') {
+    startPractice(state.practice.songId, 'game');
+  }
+});
 elements.closePractice.addEventListener('click', () => {
   state.practice = null;
   renderPractice();
 });
 elements.remask.addEventListener('click', () => {
   if (state.practice) {
-    startPractice(state.practice.songId);
+    startPractice(state.practice.songId, state.practice.mode);
   }
 });
 elements.difficulty.addEventListener('change', () => {
-  if (state.practice) {
-    startPractice(state.practice.songId);
+  if (state.practice?.mode === 'practice') {
+    startPractice(state.practice.songId, 'practice');
   }
 });
 elements.revealAll.addEventListener('click', () => {
@@ -257,8 +329,8 @@ elements.songList.addEventListener('click', (event) => {
     return;
   }
 
-  if (button.dataset.action === 'practice') {
-    startPractice(song.id);
+  if (button.dataset.action === 'practice' || button.dataset.action === 'game') {
+    startPractice(song.id, button.dataset.action);
   }
 
   if (button.dataset.action === 'edit') {
