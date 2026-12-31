@@ -134,7 +134,7 @@ function makeFeedbackBody(context, color, effectId, animate) {
   return {
     on: true,
     bri: Number.isFinite(context.state.bri) && context.state.bri > 0 ? context.state.bri : 128,
-    transition: 2,
+    transition: 0,
     seg: makeSegments(context, color, effectId, animate),
   };
 }
@@ -173,7 +173,7 @@ export async function runWledFeedback(devices, {
   const contexts = await Promise.all(
     devices.map((device) => prepareDevice(device, { fetchImpl, requestTimeoutMs })),
   );
-  const resultColor = correct ? CORRECT_COLOR : WRONG_COLOR;
+  const resultColor = correct === true ? CORRECT_COLOR : WRONG_COLOR;
   let sequenceError = null;
 
   try {

@@ -91,6 +91,7 @@ test('joue la séquence bleue puis verte sur les deux WLED et restaure leur éta
   assert.equal(restorePosts.length, 2);
   assert.deepEqual(bluePosts.map((call) => call.body.seg[0].col[0]), [BLUE_COLOR, BLUE_COLOR]);
   assert.deepEqual(correctPosts.map((call) => call.body.seg[0].col[0]), [CORRECT_COLOR, CORRECT_COLOR]);
+  assert.ok([...bluePosts, ...correctPosts].every((call) => call.body.transition === 0));
   assert.ok(restorePosts.every((call) => call.body.bri === 100 && call.body.seg[0].col[0][0] === 1));
 });
 
@@ -103,7 +104,14 @@ test('utilise le rouge pour une validation incorrecte', async () => {
   });
 
   const wrongPost = calls.find((call) => call.options.method === 'POST' && call.body.seg[0].fx === 0);
+  const feedbackPosts = calls.filter((call) =>
+    call.options.method === 'POST' && call.body.seg[0].fx !== 9,
+  );
   assert.deepEqual(wrongPost.body.seg[0].col[0], WRONG_COLOR);
+  assert.ok(feedbackPosts.every((call) => call.body.transition === 0));
+  assert.ok(feedbackPosts.every((call) =>
+    JSON.stringify(call.body.seg[0].col[0]) !== JSON.stringify(CORRECT_COLOR),
+  ));
 });
 
 test('restaure le WLED même si l’étape de couleur échoue', async () => {
