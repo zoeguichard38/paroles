@@ -449,6 +449,32 @@ h2 {
   opacity: 0.45;
 }
 
+.practice-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.practice-navigation .button {
+  padding: 7px 12px;
+  font-size: 0.8rem;
+}
+
+.practice-navigation .button:disabled {
+  cursor: default;
+  opacity: 0.4;
+  transform: none;
+}
+
+.practice-position {
+  margin: 0;
+  color: #6b5b78;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
 .practice-video {
   overflow: hidden;
   margin-top: 14px;
@@ -754,6 +780,20 @@ dialog textarea:focus {
 
   .practice.is-game .practice-lyrics {
     max-height: 50vh;
+  }
+
+  .practice-navigation {
+    gap: 8px;
+  }
+
+  .practice-navigation .button {
+    flex: 1;
+  }
+
+  .practice-position {
+    order: 3;
+    flex-basis: 100%;
+    text-align: center;
   }
 }
 

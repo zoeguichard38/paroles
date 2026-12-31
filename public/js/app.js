@@ -15,6 +15,7 @@ import {
   revealWord,
   tokenizeLyrics,
 } from './practice.js';
+import { getAdjacentSongIndex } from './navigation.js';
 import {
   filterSongsByPresenter,
   isSamePresenter,
@@ -50,6 +51,10 @@ const elements = {
   gamePointsField: document.querySelector('#game-points-field'),
   gamePointsPreview: document.querySelector('#game-points-preview'),
   libraryTitle: document.querySelector('#library-title'),
+  nextSong: document.querySelector('#next-song'),
+  previousSong: document.querySelector('#previous-song'),
+  practiceNavigation: document.querySelector('#practice-navigation'),
+  practicePosition: document.querySelector('#practice-position'),
   lyricsPickerCount: document.querySelector('#lyrics-picker-count'),
   lyricsWordList: document.querySelector('#lyrics-word-list'),
   practice: document.querySelector('#practice'),
@@ -198,6 +203,14 @@ function renderPractice() {
     return;
   }
 
+  const currentSongIndex = state.songs.findIndex((item) => item.id === song.id);
+  elements.practiceNavigation.hidden = isGame;
+  if (!isGame && currentSongIndex !== -1) {
+    elements.previousSong.disabled = currentSongIndex === 0;
+    elements.nextSong.disabled = currentSongIndex === state.songs.length - 1;
+    elements.practicePosition.textContent = `${currentSongIndex + 1} / ${state.songs.length}`;
+  }
+
   const progress = getPracticeProgress(state.practice.tokens);
   const embedUrl = getYouTubeEmbedUrl(song.youtubeUrl);
   elements.practice.hidden = false;
@@ -339,6 +352,18 @@ function startPractice(songId, mode = 'practice') {
   elements.practice.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
+function navigatePractice(offset) {
+  if (state.practice?.mode !== 'practice') {
+    return;
+  }
+
+  const nextIndex = getAdjacentSongIndex(state.songs, state.practice.songId, offset);
+  if (nextIndex === -1) {
+    return;
+  }
+  startPractice(state.songs[nextIndex].id, 'practice');
+}
+
 elements.addSong.addEventListener('click', () => openDialog());
 elements.closeDialog.addEventListener('click', closeDialog);
 elements.cancelDialog.addEventListener('click', closeDialog);
@@ -397,6 +422,8 @@ elements.startPractice.addEventListener('click', () => {
   }
   startPractice(state.songs[0].id);
 });
+elements.previousSong.addEventListener('click', () => navigatePractice(-1));
+elements.nextSong.addEventListener('click', () => navigatePractice(1));
 elements.startGame.addEventListener('click', () => {
   if (state.songs.length === 0) {
     openDialog();
