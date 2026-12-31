@@ -1,8 +1,10 @@
 import {
+  DEFAULT_POINTS,
   createSong,
   deleteSong,
   loadSongs,
   normalizeLyrics,
+  normalizePoints,
   saveSongs,
   searchSongs,
   updateSong,
@@ -50,8 +52,6 @@ const elements = {
   difficultyField: document.querySelector('#difficulty-field'),
   form: document.querySelector('#song-form'),
   gameMode: document.querySelector('#game-mode'),
-  gamePoints: document.querySelector('#game-points'),
-  gamePointsField: document.querySelector('#game-points-field'),
   gamePointsPreview: document.querySelector('#game-points-preview'),
   libraryTitle: document.querySelector('#library-title'),
   nextSong: document.querySelector('#next-song'),
@@ -82,6 +82,7 @@ const elements = {
   songArtist: document.querySelector('#song-artist'),
   songList: document.querySelector('#song-list'),
   songLyrics: document.querySelector('#song-lyrics'),
+  songPoints: document.querySelector('#song-points'),
   songPresenter: document.querySelector('#song-presenter'),
   songTitle: document.querySelector('#song-title'),
   songYoutube: document.querySelector('#song-youtube'),
@@ -158,10 +159,6 @@ function songCard(song) {
   `;
 }
 
-function getGamePoints() {
-  return Math.max(0, Number(elements.gamePoints.value) || 0);
-}
-
 function getOrderedSongs() {
   return sortSongs(state.songs, state.sortBy);
 }
@@ -204,7 +201,7 @@ function updateGamePointsPreview() {
     return;
   }
 
-  const points = getGamePoints();
+  const points = normalizePoints(song.points);
   const gameTokens = createGame(song.lyrics, points, () => 0, song.missingWordIndexes);
   const missingCount = getPracticeProgress(gameTokens).total;
   const label = missingCount === 1 ? 'mot masqué' : 'mots masqués';
@@ -256,7 +253,6 @@ function renderPractice() {
   elements.practiceMode.setAttribute('aria-pressed', String(!isGame));
   elements.gameMode.setAttribute('aria-pressed', String(isGame));
   elements.difficultyField.hidden = isGame;
-  elements.gamePointsField.hidden = !isGame || Array.isArray(song.missingWordIndexes);
   elements.remask.textContent = isGame ? 'Rejouer' : 'Masquer à nouveau';
   updateGamePointsPreview();
   elements.practiceTitle.textContent = song.title;
@@ -350,6 +346,7 @@ function openDialog(song = null) {
   elements.songTitle.value = song?.title ?? '';
   elements.songArtist.value = song?.artist ?? '';
   elements.songPresenter.value = song ? song.presenter ?? '' : state.presenter;
+  elements.songPoints.value = song ? normalizePoints(song.points) : DEFAULT_POINTS;
   elements.songLyrics.value = song?.lyrics ?? '';
   elements.songYoutube.value = song?.youtubeUrl ?? '';
   elements.songYoutube.setCustomValidity('');
@@ -381,7 +378,7 @@ function startPractice(songId, mode = 'practice') {
 
   state.gameFilter = mode === 'game';
   elements.currentPresenter.setCustomValidity('');
-  const points = getGamePoints();
+  const points = normalizePoints(song.points);
   state.practice = {
     songId,
     mode,
@@ -390,9 +387,6 @@ function startPractice(songId, mode = 'practice') {
       ? createGame(song.lyrics, points, Math.random, song.missingWordIndexes)
       : createPractice(song.lyrics, Number(elements.difficulty.value)),
   };
-  if (mode === 'game') {
-    elements.gamePoints.value = String(points);
-  }
   render();
   elements.practiceLyrics.scrollTop = 0;
   elements.practice.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -532,12 +526,6 @@ elements.gameMode.addEventListener('click', () => {
     startPractice(state.practice.songId, 'game');
   }
 });
-elements.gamePoints.addEventListener('input', updateGamePointsPreview);
-elements.gamePoints.addEventListener('change', () => {
-  if (state.practice?.mode === 'game') {
-    startPractice(state.practice.songId, 'game');
-  }
-});
 elements.closePractice.addEventListener('click', closePracticeMode);
 elements.toggleFullscreen.addEventListener('click', async () => {
   try {
@@ -621,6 +609,7 @@ elements.form.addEventListener('submit', (event) => {
     title: elements.songTitle.value,
     artist: elements.songArtist.value,
     presenter: elements.songPresenter.value,
+    points: elements.songPoints.value,
     lyrics: elements.songLyrics.value,
     missingWordIndexes: state.dialogMissingWordIndexes,
     youtubeUrl,

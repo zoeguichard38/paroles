@@ -11,7 +11,7 @@ Une petite application web pour gérer tes chansons et leurs paroles.
 - Rechercher dans les titres, les artistes, les présentateurs et les paroles
 - S’entraîner avec des mots masqués à différents niveaux de difficulté et naviguer entre toutes les chansons avec Précédent/Suivant
 - Passer les modes entraînement et jeu en plein écran pour les utiliser sur une télé
-- Jouer en choisissant les points de la chanson : environ 1 mot masqué pour 5 points (10 points = 2 mots, 50 points = 10 mots)
+- Définir les points de chaque chanson dans l’éditeur : ils sont utilisés par le mode jeu, sans être modifiables pendant la partie (10 points = 2 mots, 50 points = 10 mots)
 - Sélectionner les mots à masquer directement dans l’éditeur de paroles ; sans sélection, le calcul par points est conservé
 - Révéler les mots un par un ou toutes les paroles d’un coup
 - Sauvegarder la bibliothèque dans le stockage local du navigateur

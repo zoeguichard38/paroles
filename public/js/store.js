@@ -2,9 +2,21 @@ import { normalizePresenter } from './presenter.js';
 import { normalizeYouTubeUrl } from './youtube.js';
 
 export const STORAGE_KEY = 'paroles.songs.v1';
+export const DEFAULT_POINTS = 10;
 
 export function normalizeLyrics(lyrics) {
   return lyrics.replace(/\r\n/g, '\n').trim();
+}
+
+export function normalizePoints(value) {
+  if (value === '' || value === null || value === undefined) {
+    return DEFAULT_POINTS;
+  }
+  const numericValue = Number(value);
+  if (!Number.isFinite(numericValue) || numericValue < 0) {
+    return DEFAULT_POINTS;
+  }
+  return Math.round(numericValue);
 }
 
 export function normalizeMissingWordIndexes(value) {
@@ -15,7 +27,7 @@ export function normalizeMissingWordIndexes(value) {
     .sort((first, second) => first - second);
 }
 
-export function createSong({ id, title, artist = '', lyrics = '', youtubeUrl = '', presenter = '', missingWordIndexes = null }, now = new Date()) {
+export function createSong({ id, title, artist = '', lyrics = '', youtubeUrl = '', presenter = '', points = DEFAULT_POINTS, missingWordIndexes = null }, now = new Date()) {
   const timestamp = now.toISOString();
   return {
     id: id ?? crypto.randomUUID(),
@@ -24,13 +36,14 @@ export function createSong({ id, title, artist = '', lyrics = '', youtubeUrl = '
     lyrics: normalizeLyrics(lyrics),
     youtubeUrl: normalizeYouTubeUrl(youtubeUrl),
     presenter: normalizePresenter(presenter),
+    points: normalizePoints(points),
     missingWordIndexes: normalizeMissingWordIndexes(missingWordIndexes),
     createdAt: timestamp,
     updatedAt: timestamp,
   };
 }
 
-export function updateSong(song, { title, artist = '', lyrics = '', youtubeUrl = song.youtubeUrl ?? '', presenter = song.presenter ?? '', missingWordIndexes = song.missingWordIndexes ?? null }, now = new Date()) {
+export function updateSong(song, { title, artist = '', lyrics = '', youtubeUrl = song.youtubeUrl ?? '', presenter = song.presenter ?? '', points = song.points ?? DEFAULT_POINTS, missingWordIndexes = song.missingWordIndexes ?? null }, now = new Date()) {
   return {
     ...song,
     title: title.trim(),
@@ -38,6 +51,7 @@ export function updateSong(song, { title, artist = '', lyrics = '', youtubeUrl =
     lyrics: normalizeLyrics(lyrics),
     youtubeUrl: normalizeYouTubeUrl(youtubeUrl),
     presenter: normalizePresenter(presenter),
+    points: normalizePoints(points),
     missingWordIndexes: normalizeMissingWordIndexes(missingWordIndexes),
     updatedAt: now.toISOString(),
   };
@@ -74,6 +88,7 @@ export function loadSongs(storage) {
           ...song,
           youtubeUrl: normalizeYouTubeUrl(song.youtubeUrl),
           presenter: normalizePresenter(song.presenter),
+          points: normalizePoints(song.points),
           missingWordIndexes: normalizeMissingWordIndexes(song.missingWordIndexes),
         }))
       : [];

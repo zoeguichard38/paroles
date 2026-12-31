@@ -92,10 +92,6 @@
                 <option value="0.5">Difficile</option>
               </select>
             </label>
-            <label class="difficulty-field" id="game-points-field" hidden>
-              Points
-              <input id="game-points" type="number" min="0" step="1" value="10" />
-            </label>
             <p class="game-points-preview" id="game-points-preview" hidden></p>
           </div>
           <div class="practice-actions">
@@ -137,6 +133,10 @@
         <label>
           Présentateur (optionnel)
           <input id="song-presenter" name="presenter" autocomplete="off" />
+        </label>
+        <label>
+          Points pour le mode jeu
+          <input id="song-points" name="points" type="number" min="0" step="1" value="10" required />
         </label>
         <label>
           Lien YouTube (optionnel)
