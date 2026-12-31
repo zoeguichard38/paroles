@@ -15,13 +15,15 @@ Une petite application web pour gérer tes chansons et leurs paroles.
 - Jouer à plusieurs avec des participants, un classement, deux chansons par joueur et un passage automatique au joueur suivant
 - Choisir la chanson et les points avant chaque tour, faire valider la sélection par le présentateur et revenir en arrière si nécessaire
 - Valider globalement les paroles, attribuer les points ou zéro, puis annuler la validation si le présentateur se trompe
+- Choisir un mode de saisie au clavier pour écrire les mots manquants et les faire valider, avec signalement des réponses incorrectes
 - Choisir les points de chaque chanson dans l’éditeur parmi 10, 20, 30, 40 ou 50 : ils servent de valeur par défaut au mode jeu (10 points = 2 mots, 50 points = 10 mots)
 - Sélectionner les mots à masquer directement dans l’éditeur de paroles ; sans sélection, le calcul par points est conservé
 - Afficher un tiret par lettre masquée dans les paroles
 - Garder les passages entre crochets ou parenthèses visibles en entier, sans les masquer
 - Révéler les mots un par un dans le jeu ou toutes les paroles d’un coup dans l’entraînement
-- Sauvegarder la bibliothèque dans le stockage local du navigateur
-- Exporter et importer la bibliothèque et le présentateur courant dans un fichier JSON, 100 % local sans backend ; l'import remplace les données après confirmation
+- Servir l’application avec Node.js et persister la bibliothèque dans une base JSON locale via `GET`/`PUT /api/library`
+- Conserver une copie dans le stockage local du navigateur et utiliser ce fallback si le serveur est indisponible
+- Exporter et importer la bibliothèque et le présentateur courant dans un fichier JSON pour les transférer ; l'import remplace les données après confirmation
 
 ## Lancer l’application
 
@@ -30,6 +32,14 @@ npm start
 ```
 
 Puis ouvrir [http://127.0.0.1:3000](http://127.0.0.1:3000).
+
+La base JSON est créée dans `data/library.json`. Pour la stocker ailleurs :
+
+```bash
+DATA_FILE=/chemin/vers/library.json npm start
+```
+
+Le serveur écoute uniquement sur `127.0.0.1`.
 
 ## Tests
 

@@ -15,6 +15,11 @@ import { loadSongs, normalizePoints } from './store.js';
 import { sortSongs } from './sort.js';
 import { getYouTubeEmbedUrl } from './youtube.js';
 import {
+  areAllAnswersCorrect,
+  getAnswerResults,
+  getTypedProgress,
+} from './gameAnswers.js';
+import {
   applyValidation,
   createParticipant,
   getLeaderboard,
@@ -29,6 +34,7 @@ const elements = {
   close: document.querySelector('#game-close'),
   finished: document.querySelector('#game-session-finished'),
   gamePresenter: document.querySelector('#game-presenter'),
+  inputMode: document.querySelector('#game-input-mode'),
   leaderboard: document.querySelector('#game-leaderboard'),
   leaderboardList: document.querySelector('#game-leaderboard-list'),
   lyrics: document.querySelector('#game-session-lyrics'),
@@ -63,6 +69,10 @@ const session = {
   songId: null,
   points: 10,
   tokens: [],
+  inputMode: 'click',
+  answers: {},
+  validationErrors: new Set(),
+  feedback: '',
   history: [],
   lastAward: null,
 };
@@ -91,6 +101,50 @@ function getCurrentSong() {
 
 function getCurrentParticipant() {
   return session.participants.find((participant) => participant.id === session.currentParticipantId) ?? null;
+}
+
+function isTypingMode() {
+  return session.inputMode === 'type';
+}
+
+function getCurrentProgress() {
+  return isTypingMode()
+    ? getTypedProgress(session.tokens, session.answers)
+    : getPracticeProgress(session.tokens);
+}
+
+function resetAnswers() {
+  session.answers = {};
+  session.validationErrors = new Set();
+  session.feedback = '';
+}
+
+function updateProgress() {
+  const progress = getCurrentProgress();
+  const label = isTypingMode() ? 'réponses remplies' : 'mots révélés';
+  elements.progress.textContent = progress.total === 0
+    ? ''
+    : `${progress.revealed} / ${progress.total} ${label} · ${session.points} points`;
+  return progress;
+}
+
+function getLyricsMessage(progress) {
+  if (session.feedback) {
+    return session.feedback;
+  }
+  if (session.stage === 'result') {
+    return session.lastAward > 0
+      ? `${getCurrentParticipant()?.name ?? 'Le joueur'} gagne ${session.lastAward} points.`
+      : 'Validation enregistrée sans point.';
+  }
+  if (isTypingMode()) {
+    return progress.remaining === 0
+      ? 'Vérifie les réponses puis valide-les.'
+      : 'Écris les mots manquants.';
+  }
+  return progress.remaining === 0
+    ? 'Le présentateur peut valider les paroles.'
+    : 'Les joueurs révèlent les mots masqués.';
 }
 
 function setStatus(message, isError = false) {
@@ -177,6 +231,7 @@ function renderSetup() {
   elements.lyrics.hidden = isChoose || session.stage === 'finished';
   elements.video.hidden = isChoose || session.stage === 'finished' || !elements.video.dataset.embedUrl;
   elements.points.value = String(session.points);
+  elements.inputMode.value = session.inputMode;
   const song = getCurrentSong();
   if (isChoose && song) {
     const previewTokens = createGame(song.lyrics, session.points, () => 0, song.missingWordIndexes);
@@ -236,6 +291,12 @@ function renderLyrics() {
       return escapeHtml(token.value);
     }
     if (token.hidden && !token.revealed && token.maskable !== false) {
+      if (isTypingMode()) {
+        const answer = session.answers[index] ?? '';
+        const hasError = session.validationErrors.has(index);
+        const disabled = session.stage === 'result' ? ' disabled' : '';
+        return `<input class="lyric-answer${hasError ? ' is-incorrect' : ''}" type="text" data-answer-index="${index}" value="${escapeHtml(answer)}" aria-label="Mot manquant" aria-invalid="${hasError}" autocomplete="off" size="${Math.max(4, countWordLetters(token.value))}"${disabled} />`;
+      }
       const blanks = '-'.repeat(countWordLetters(token.value));
       return `<button class="lyric-blank" type="button" data-token-index="${index}" aria-label="Révéler le mot masqué">${blanks}</button>`;
     }
@@ -243,25 +304,14 @@ function renderLyrics() {
   }).join('');
   elements.lyrics.scrollTop = scrollTop;
 
-  const progress = getPracticeProgress(session.tokens);
-  elements.progress.textContent = progress.total === 0
-    ? ''
-    : `${progress.revealed} / ${progress.total} mots révélés · ${session.points} points`;
-  if (session.stage === 'result') {
-    elements.message.textContent = session.lastAward > 0
-      ? `${getCurrentParticipant()?.name ?? 'Le joueur'} gagne ${session.lastAward} points.`
-      : 'Validation enregistrée sans point.';
-  } else {
-    elements.message.textContent = progress.remaining === 0
-      ? 'Le présentateur peut valider les paroles.'
-      : 'Les joueurs révèlent les mots masqués.';
-  }
+  const progress = updateProgress();
+  elements.message.textContent = getLyricsMessage(progress);
 }
 
 function renderActions() {
   const isPlaying = session.stage === 'playing';
   const isResult = session.stage === 'result';
-  const progress = getPracticeProgress(session.tokens);
+  const progress = getCurrentProgress();
   elements.backToSong.hidden = !isPlaying;
   elements.validateCorrect.hidden = !isPlaying;
   elements.validateWrong.hidden = !isPlaying;
@@ -269,7 +319,8 @@ function renderActions() {
   elements.undoValidation.hidden = !isResult || session.history.length === 0;
   elements.validateCorrect.textContent = `Valider +${session.points} points`;
   elements.validateCorrect.disabled = progress.remaining !== 0;
-  elements.validateWrong.disabled = progress.remaining !== 0;
+  elements.validateWrong.textContent = isTypingMode() ? 'Valider 0 point' : 'Mots incorrects';
+  elements.validateWrong.disabled = isTypingMode() ? false : progress.remaining !== 0;
 }
 
 function render() {
@@ -318,6 +369,8 @@ function openGameSession(event) {
   session.songId = firstSong?.id ?? null;
   session.points = normalizePoints(firstSong?.points ?? 10);
   session.tokens = [];
+  session.inputMode = 'click';
+  resetAnswers();
   session.history = [];
   session.lastAward = null;
   statusMessage = '';
@@ -329,6 +382,7 @@ function openGameSession(event) {
 function closeGameSession() {
   session.active = false;
   session.tokens = [];
+  resetAnswers();
   if (document.fullscreenElement === section) {
     document.exitFullscreen().catch(() => {});
   }
@@ -369,6 +423,7 @@ function selectSong(songId) {
   session.songId = song.id;
   session.points = normalizePoints(song.points);
   session.tokens = [];
+  resetAnswers();
   statusMessage = '';
   render();
 }
@@ -387,6 +442,7 @@ function validateSong() {
 
   session.stage = 'playing';
   session.tokens = createGame(song.lyrics, session.points, Math.random, song.missingWordIndexes);
+  resetAnswers();
   statusMessage = '';
   render();
   elements.lyrics.scrollTop = 0;
@@ -398,6 +454,7 @@ function backToSong() {
   }
   session.stage = 'choose';
   session.tokens = [];
+  resetAnswers();
   statusMessage = '';
   render();
 }
@@ -407,7 +464,22 @@ function validateWords(correct) {
     return;
   }
   const participant = getCurrentParticipant();
-  if (!participant || getPracticeProgress(session.tokens).remaining !== 0) {
+  const progress = getCurrentProgress();
+  if (
+    !participant
+    || (correct && progress.remaining !== 0)
+    || (!correct && !isTypingMode() && progress.remaining !== 0)
+  ) {
+    return;
+  }
+
+  if (correct && isTypingMode() && !areAllAnswersCorrect(session.tokens, session.answers)) {
+    const incorrectResults = getAnswerResults(session.tokens, session.answers)
+      .filter((result) => !result.correct);
+    session.validationErrors = new Set(incorrectResults.map((result) => result.index));
+    const label = incorrectResults.length === 1 ? 'réponse incorrecte' : 'réponses incorrectes';
+    session.feedback = `${incorrectResults.length} ${label}. Corrige puis valide.`;
+    render();
     return;
   }
 
@@ -418,12 +490,20 @@ function validateWords(correct) {
     songId: session.songId,
     points: session.points,
     tokens: session.tokens.map((token) => ({ ...token })),
+    inputMode: session.inputMode,
+    answers: { ...session.answers },
+    validationErrors: new Set(session.validationErrors),
+    feedback: session.feedback,
   });
+  if (correct && isTypingMode()) {
+    session.validationErrors = new Set();
+  }
   session.participants = session.participants.map((item) =>
     item.id === participant.id ? applyValidation(item, session.points, correct) : item,
   );
   session.lastAward = correct ? session.points : 0;
   session.stage = 'result';
+  session.feedback = '';
   statusMessage = '';
   render();
 }
@@ -445,6 +525,10 @@ function undoValidation() {
   session.songId = snapshot.songId;
   session.points = snapshot.points;
   session.tokens = snapshot.tokens;
+  session.inputMode = snapshot.inputMode ?? 'click';
+  session.answers = snapshot.answers ?? {};
+  session.validationErrors = new Set(snapshot.validationErrors ?? []);
+  session.feedback = snapshot.feedback ?? '';
   session.stage = 'playing';
   session.lastAward = null;
   statusMessage = '';
@@ -458,6 +542,7 @@ function nextPlayer() {
   const nextParticipant = getNextParticipant(session.participants, session.currentParticipantId);
   session.lastAward = null;
   session.history = [];
+  resetAnswers();
   if (!nextParticipant || isGameFinished(session.participants)) {
     session.stage = 'finished';
     session.currentParticipantId = null;
@@ -488,6 +573,8 @@ function newGame() {
   session.history = [];
   session.lastAward = null;
   session.tokens = [];
+  session.inputMode = 'click';
+  resetAnswers();
   const firstSong = getGameSongs()[0];
   session.songId = firstSong?.id ?? null;
   session.points = normalizePoints(firstSong?.points ?? 10);
@@ -522,6 +609,11 @@ elements.points.addEventListener('change', (event) => {
   session.points = normalizePoints(event.target.value);
   render();
 });
+elements.inputMode.addEventListener('change', (event) => {
+  session.inputMode = event.target.value === 'type' ? 'type' : 'click';
+  resetAnswers();
+  render();
+});
 elements.validateSong.addEventListener('click', validateSong);
 elements.backToSong.addEventListener('click', backToSong);
 elements.validateCorrect.addEventListener('click', () => validateWords(true));
@@ -537,6 +629,21 @@ elements.gamePresenter.addEventListener('input', (event) => {
   reloadSongs();
   statusMessage = '';
   render();
+});
+elements.lyrics.addEventListener('input', (event) => {
+  const input = event.target.closest('[data-answer-index]');
+  if (!input || session.stage !== 'playing' || !isTypingMode()) {
+    return;
+  }
+  const index = Number(input.dataset.answerIndex);
+  session.answers[index] = input.value;
+  session.validationErrors.delete(index);
+  session.feedback = '';
+  input.classList.remove('is-incorrect');
+  input.setAttribute('aria-invalid', 'false');
+  const progress = updateProgress();
+  renderActions();
+  elements.message.textContent = getLyricsMessage(progress);
 });
 elements.lyrics.addEventListener('click', (event) => {
   const button = event.target.closest('[data-token-index]');
