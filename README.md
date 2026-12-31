@@ -12,10 +12,14 @@ Une petite application web pour gérer tes chansons et leurs paroles.
 - Paginer la bibliothèque à 10 chansons par page lorsque la liste est plus longue
 - S’entraîner avec des mots masqués à différents niveaux de difficulté et naviguer entre toutes les chansons avec Précédent/Suivant
 - Passer les modes entraînement et jeu en plein écran pour les utiliser sur une télé
-- Choisir les points de chaque chanson dans l’éditeur parmi 10, 20, 30, 40 ou 50 : ils sont utilisés par le mode jeu, sans être modifiables pendant la partie (10 points = 2 mots, 50 points = 10 mots)
+- Jouer à plusieurs avec des participants, un classement, deux chansons par joueur et un passage automatique au joueur suivant
+- Choisir la chanson et les points avant chaque tour, faire valider la sélection par le présentateur et revenir en arrière si nécessaire
+- Valider globalement les paroles, attribuer les points ou zéro, puis annuler la validation si le présentateur se trompe
+- Choisir les points de chaque chanson dans l’éditeur parmi 10, 20, 30, 40 ou 50 : ils servent de valeur par défaut au mode jeu (10 points = 2 mots, 50 points = 10 mots)
 - Sélectionner les mots à masquer directement dans l’éditeur de paroles ; sans sélection, le calcul par points est conservé
 - Afficher un tiret par lettre masquée dans les paroles
-- Révéler les mots un par un ou toutes les paroles d’un coup
+- Garder les passages entre crochets ou parenthèses visibles en entier, sans les masquer
+- Révéler les mots un par un dans le jeu ou toutes les paroles d’un coup dans l’entraînement
 - Sauvegarder la bibliothèque dans le stockage local du navigateur
 - Exporter et importer la bibliothèque et le présentateur courant dans un fichier JSON, 100 % local sans backend ; l'import remplace les données après confirmation
 

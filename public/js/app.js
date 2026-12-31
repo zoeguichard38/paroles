@@ -123,6 +123,9 @@ function renderLyricsPicker() {
     if (token.type === 'text') {
       return escapeHtml(token.value);
     }
+    if (token.maskable === false) {
+      return `<span class="lyric-protected" title="Passage toujours visible">${escapeHtml(token.value)}</span>`;
+    }
     const isSelected = selectedIndexes.has(index);
     if (isSelected) {
       selectedCount += 1;
@@ -284,11 +287,11 @@ function renderPractice() {
     if (token.type === 'text') {
       return escapeHtml(token.value);
     }
-    if (token.hidden && !token.revealed) {
+    if (token.hidden && !token.revealed && token.maskable !== false) {
       const blanks = '-'.repeat(countWordLetters(token.value));
       return `<button class="lyric-blank" type="button" data-token-index="${index}" aria-label="Révéler le mot masqué">${blanks}</button>`;
     }
-    return `<span class="${token.hidden ? 'revealed-word' : ''}">${escapeHtml(token.value)}</span>`;
+    return `<span class="${token.hidden && token.maskable !== false ? 'revealed-word' : ''}">${escapeHtml(token.value)}</span>`;
   }).join('');
   elements.practiceLyrics.scrollTop = lyricsScrollTop;
   elements.practiceProgress.textContent = progress.total === 0
@@ -390,6 +393,15 @@ function closeDialog() {
   state.dialogMissingWordIndexes = null;
 }
 
+function openGameSession(songId = null) {
+  state.practice = null;
+  state.gameFilter = false;
+  state.page = 1;
+  exitFullscreen();
+  render();
+  window.dispatchEvent(new CustomEvent('paroles:open-game-session', { detail: { songId } }));
+}
+
 function startPractice(songId, mode = 'practice') {
   const song = state.songs.find((item) => item.id === songId);
   if (!song) {
@@ -402,6 +414,11 @@ function startPractice(songId, mode = 'practice') {
     render();
     elements.currentPresenter.setCustomValidity('Cette chanson ne correspond pas à ton présentateur.');
     elements.currentPresenter.reportValidity();
+    return;
+  }
+
+  if (mode === 'game') {
+    openGameSession(songId);
     return;
   }
 
@@ -507,6 +524,11 @@ async function importLibraryData(file) {
   showDataStatus(`${state.songs.length} ${label}.`);
 }
 
+window.addEventListener('paroles:presenter-changed', (event) => {
+  state.presenter = normalizePresenter(event.detail?.presenter);
+  elements.currentPresenter.value = state.presenter;
+  elements.currentPresenter.setCustomValidity('');
+});
 elements.exportLibrary.addEventListener('click', exportLibraryData);
 elements.importLibrary.addEventListener('click', () => elements.importFile.click());
 elements.importFile.addEventListener('change', async (event) => {
@@ -561,7 +583,7 @@ elements.songLyrics.addEventListener('input', () => {
   if (Array.isArray(state.dialogMissingWordIndexes)) {
     const validIndexes = new Set(
       tokenizeLyrics(normalizeLyrics(elements.songLyrics.value))
-        .map((token, index) => token.type === 'word' ? index : -1)
+        .map((token, index) => token.type === 'word' && token.maskable !== false ? index : -1)
         .filter((index) => index !== -1),
     );
     state.dialogMissingWordIndexes = state.dialogMissingWordIndexes.filter((index) => validIndexes.has(index));

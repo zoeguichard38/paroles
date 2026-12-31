@@ -122,6 +122,77 @@
           <p class="practice-progress" id="practice-progress"></p>
         </div>
       </section>
+
+      <section class="practice is-game" id="game-session" aria-labelledby="game-session-title" hidden>
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Mode jeu · 2 chansons par participant</p>
+            <h2 id="game-session-title">Nouvelle partie</h2>
+            <p class="song-artist" id="game-session-subtitle"></p>
+          </div>
+          <div class="practice-heading-actions">
+            <button class="button button-secondary" id="game-toggle-fullscreen" type="button">Plein écran</button>
+            <button class="icon-button" id="game-close" type="button" aria-label="Fermer la partie">×</button>
+          </div>
+        </div>
+        <details class="leaderboard" id="game-leaderboard" open>
+          <summary>Classement</summary>
+          <ol id="game-leaderboard-list"></ol>
+        </details>
+        <div class="game-session-setup" id="game-session-setup" hidden>
+          <div class="participant-setup">
+            <h3>Participants</h3>
+            <label class="game-presenter-field">
+              Présentateur
+              <input id="game-presenter" type="text" placeholder="Ton nom de présentateur" autocomplete="name" />
+            </label>
+            <div class="participant-form">
+              <label>
+                <span class="sr-only">Nom du participant</span>
+                <input id="participant-name" type="text" placeholder="Nom du participant" autocomplete="off" />
+              </label>
+              <button class="button button-secondary" id="add-participant" type="button">Ajouter</button>
+            </div>
+            <p class="game-session-status" id="participant-status" role="status" aria-live="polite"></p>
+            <ul class="participant-list" id="participant-list"></ul>
+          </div>
+          <div class="game-song-picker">
+            <h3>Choisir la chanson</h3>
+            <p class="game-session-help">Le joueur choisit la chanson et les points. Le présentateur valide ensuite.</p>
+            <div class="game-song-list" id="game-song-list"></div>
+            <label class="game-points-field">
+              Points de ce tour
+              <select id="game-turn-points">
+                <option value="10">10</option>
+                <option value="20">20</option>
+                <option value="30">30</option>
+                <option value="40">40</option>
+                <option value="50">50</option>
+              </select>
+            </label>
+            <p class="game-points-preview" id="game-turn-preview"></p>
+            <button class="button button-primary" id="validate-song" type="button">Valider la chanson</button>
+          </div>
+        </div>
+        <div class="game-session-actions" id="game-session-actions" hidden>
+          <button class="button button-secondary" id="game-back-to-song" type="button">Modifier la chanson</button>
+          <button class="button button-primary" id="game-validate-correct" type="button">Valider les paroles</button>
+          <button class="button button-secondary" id="game-validate-wrong" type="button">Mots incorrects</button>
+          <button class="button button-primary" id="game-next-player" type="button">Joueur suivant</button>
+          <button class="button button-secondary" id="game-undo-validation" type="button">Annuler la validation</button>
+        </div>
+        <div class="game-session-finished" id="game-session-finished" hidden>
+          <h3>Partie terminée</h3>
+          <p>Chaque participant a joué deux chansons.</p>
+          <button class="button button-primary" id="game-new-game" type="button">Nouvelle partie</button>
+        </div>
+        <div class="practice-video" id="game-session-video" hidden></div>
+        <div class="practice-lyrics" id="game-session-lyrics" tabindex="0"></div>
+        <div class="practice-footer" id="game-session-footer">
+          <p id="game-session-message"></p>
+          <p class="practice-progress" id="game-session-progress"></p>
+        </div>
+      </section>
     </main>
 
     <dialog id="song-dialog">
@@ -183,5 +254,6 @@
     </dialog>
 
     <script type="module" src="/js/app.js"></script>
+    <script type="module" src="/js/gameSessionApp.js"></script>
   </body>
 </html>

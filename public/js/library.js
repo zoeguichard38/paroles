@@ -39,7 +39,7 @@ function normalizeImportedSong(song, index) {
   });
   const wordIndexes = new Set(
     tokenizeLyrics(normalized.lyrics)
-      .map((token, tokenIndex) => token.type === 'word' ? tokenIndex : -1)
+      .map((token, tokenIndex) => token.type === 'word' && token.maskable !== false ? tokenIndex : -1)
       .filter((tokenIndex) => tokenIndex !== -1),
   );
 
