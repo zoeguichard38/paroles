@@ -592,6 +592,80 @@ dialog textarea:focus {
   box-shadow: 0 0 0 3px rgb(124 58 237 / 12%);
 }
 
+.lyrics-picker {
+  padding: 14px;
+  border: 1px solid #e9d5ff;
+  border-radius: 12px;
+  background: #faf5ff;
+}
+
+.lyrics-picker-heading {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lyrics-picker-heading h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.lyrics-picker-help,
+.lyrics-picker-count {
+  margin: 8px 0 0;
+  color: #6b5b78;
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.lyrics-word-list {
+  max-height: 220px;
+  margin-top: 12px;
+  padding: 10px;
+  overflow-y: auto;
+  border: 1px solid #e9d5ff;
+  border-radius: 8px;
+  background: #fff;
+  line-height: 2;
+  white-space: pre-wrap;
+}
+
+.lyric-word {
+  display: inline;
+  padding: 1px 2px;
+  border: 0;
+  border-bottom: 1px dashed #c4b5fd;
+  border-radius: 3px;
+  color: #3b2d4f;
+  background: transparent;
+  font: inherit;
+}
+
+.lyric-word:hover,
+.lyric-word:focus-visible {
+  background: #ede9fe;
+  outline: none;
+}
+
+.lyric-word.is-missing {
+  border-bottom-color: #ec4899;
+  color: #713f12;
+  background: #fef08a;
+  text-decoration: line-through;
+}
+
+.text-button {
+  padding: 0;
+  border: 0;
+  color: #7c3aed;
+  background: transparent;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .dialog-actions {
   display: flex;
   justify-content: flex-end;

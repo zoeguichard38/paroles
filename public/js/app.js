@@ -2,18 +2,18 @@ import {
   createSong,
   deleteSong,
   loadSongs,
+  normalizeLyrics,
   saveSongs,
   searchSongs,
   updateSong,
 } from './store.js';
 import {
-  countWords,
   createGame,
   createPractice,
-  getMissingWordCount,
   getPracticeProgress,
   revealAllWords,
   revealWord,
+  tokenizeLyrics,
 } from './practice.js';
 import {
   filterSongsByPresenter,
@@ -29,6 +29,7 @@ const state = {
   presenter: loadPresenter(localStorage),
   query: '',
   editingId: null,
+  dialogMissingWordIndexes: null,
   practice: null,
   gameFilter: false,
 };
@@ -37,6 +38,7 @@ const elements = {
   addSong: document.querySelector('#add-song'),
   cancelDialog: document.querySelector('#cancel-dialog'),
   closeDialog: document.querySelector('#close-dialog'),
+  clearMissingWords: document.querySelector('#clear-missing-words'),
   currentPresenter: document.querySelector('#current-presenter'),
   dialog: document.querySelector('#song-dialog'),
   dialogTitle: document.querySelector('#dialog-title'),
@@ -48,6 +50,8 @@ const elements = {
   gamePointsField: document.querySelector('#game-points-field'),
   gamePointsPreview: document.querySelector('#game-points-preview'),
   libraryTitle: document.querySelector('#library-title'),
+  lyricsPickerCount: document.querySelector('#lyrics-picker-count'),
+  lyricsWordList: document.querySelector('#lyrics-word-list'),
   practice: document.querySelector('#practice'),
   practiceEyebrow: document.querySelector('#practice-eyebrow'),
   practiceArtist: document.querySelector('#practice-artist'),
@@ -81,6 +85,33 @@ function escapeHtml(value) {
     "'": '&#39;',
     '"': '&quot;',
   })[character]);
+}
+
+function renderLyricsPicker() {
+  const tokens = tokenizeLyrics(normalizeLyrics(elements.songLyrics.value));
+  const selectedIndexes = new Set(state.dialogMissingWordIndexes ?? []);
+  const hasManualSelection = Array.isArray(state.dialogMissingWordIndexes);
+  let selectedCount = 0;
+
+  elements.lyricsWordList.innerHTML = tokens.map((token, index) => {
+    if (token.type === 'text') {
+      return escapeHtml(token.value);
+    }
+    const isSelected = selectedIndexes.has(index);
+    if (isSelected) {
+      selectedCount += 1;
+    }
+    return `<button class="lyric-word${isSelected ? ' is-missing' : ''}" type="button" data-word-index="${index}" aria-pressed="${isSelected}">${escapeHtml(token.value)}</button>`;
+  }).join('');
+
+  if (!hasManualSelection) {
+    elements.lyricsPickerCount.textContent = 'Aucun mot sélectionné : les points sont utilisés.';
+  } else if (selectedCount === 0) {
+    elements.lyricsPickerCount.textContent = 'Aucun mot masqué en mode jeu.';
+  } else {
+    const label = selectedCount === 1 ? 'mot sélectionné' : 'mots sélectionnés';
+    elements.lyricsPickerCount.textContent = `${selectedCount} ${label}.`;
+  }
 }
 
 function songCard(song) {
@@ -131,11 +162,17 @@ function updateGamePointsPreview() {
   }
 
   const song = state.songs.find((item) => item.id === state.practice.songId);
-  const totalWords = song ? countWords(song.lyrics) : 0;
+  if (!song) {
+    return;
+  }
+
   const points = getGamePoints();
-  const missingCount = getMissingWordCount(points, totalWords);
+  const gameTokens = createGame(song.lyrics, points, () => 0, song.missingWordIndexes);
+  const missingCount = getPracticeProgress(gameTokens).total;
   const label = missingCount === 1 ? 'mot masqué' : 'mots masqués';
-  elements.gamePointsPreview.textContent = `${missingCount} ${label} pour ${points} points`;
+  elements.gamePointsPreview.textContent = Array.isArray(song.missingWordIndexes)
+    ? `${missingCount} ${label} défini${missingCount > 1 ? 's' : ''} dans l’édition`
+    : `${missingCount} ${label} pour ${points} points`;
 }
 
 function clearPracticeVideo() {
@@ -168,7 +205,7 @@ function renderPractice() {
   elements.practiceMode.setAttribute('aria-pressed', String(!isGame));
   elements.gameMode.setAttribute('aria-pressed', String(isGame));
   elements.difficultyField.hidden = isGame;
-  elements.gamePointsField.hidden = !isGame;
+  elements.gamePointsField.hidden = !isGame || Array.isArray(song.missingWordIndexes);
   elements.remask.textContent = isGame ? 'Rejouer' : 'Masquer à nouveau';
   updateGamePointsPreview();
   elements.practiceTitle.textContent = song.title;
@@ -248,6 +285,7 @@ function persist() {
 
 function openDialog(song = null) {
   state.editingId = song?.id ?? null;
+  state.dialogMissingWordIndexes = song?.missingWordIndexes ?? null;
   elements.dialogTitle.textContent = song ? 'Modifier la chanson' : 'Ajouter une chanson';
   elements.form.reset();
   elements.songTitle.value = song?.title ?? '';
@@ -256,6 +294,7 @@ function openDialog(song = null) {
   elements.songLyrics.value = song?.lyrics ?? '';
   elements.songYoutube.value = song?.youtubeUrl ?? '';
   elements.songYoutube.setCustomValidity('');
+  renderLyricsPicker();
   elements.dialog.showModal();
   elements.songTitle.focus();
 }
@@ -263,6 +302,7 @@ function openDialog(song = null) {
 function closeDialog() {
   elements.dialog.close();
   state.editingId = null;
+  state.dialogMissingWordIndexes = null;
 }
 
 function startPractice(songId, mode = 'practice') {
@@ -288,7 +328,7 @@ function startPractice(songId, mode = 'practice') {
     mode,
     points,
     tokens: mode === 'game'
-      ? createGame(song.lyrics, points)
+      ? createGame(song.lyrics, points, Math.random, song.missingWordIndexes)
       : createPractice(song.lyrics, Number(elements.difficulty.value)),
   };
   if (mode === 'game') {
@@ -317,6 +357,37 @@ elements.currentPresenter.addEventListener('input', (event) => {
     }
   }
   render();
+});
+elements.songLyrics.addEventListener('input', () => {
+  if (Array.isArray(state.dialogMissingWordIndexes)) {
+    const validIndexes = new Set(
+      tokenizeLyrics(normalizeLyrics(elements.songLyrics.value))
+        .map((token, index) => token.type === 'word' ? index : -1)
+        .filter((index) => index !== -1),
+    );
+    state.dialogMissingWordIndexes = state.dialogMissingWordIndexes.filter((index) => validIndexes.has(index));
+  }
+  renderLyricsPicker();
+});
+elements.lyricsWordList.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-word-index]');
+  if (!button) {
+    return;
+  }
+
+  const index = Number(button.dataset.wordIndex);
+  const selectedIndexes = new Set(state.dialogMissingWordIndexes ?? []);
+  if (selectedIndexes.has(index)) {
+    selectedIndexes.delete(index);
+  } else {
+    selectedIndexes.add(index);
+  }
+  state.dialogMissingWordIndexes = [...selectedIndexes].sort((first, second) => first - second);
+  renderLyricsPicker();
+});
+elements.clearMissingWords.addEventListener('click', () => {
+  state.dialogMissingWordIndexes = null;
+  renderLyricsPicker();
 });
 elements.songYoutube.addEventListener('input', () => elements.songYoutube.setCustomValidity(''));
 elements.startPractice.addEventListener('click', () => {
@@ -438,6 +509,7 @@ elements.form.addEventListener('submit', (event) => {
     artist: elements.songArtist.value,
     presenter: elements.songPresenter.value,
     lyrics: elements.songLyrics.value,
+    missingWordIndexes: state.dialogMissingWordIndexes,
     youtubeUrl,
   };
 

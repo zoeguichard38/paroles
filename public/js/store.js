@@ -7,7 +7,15 @@ export function normalizeLyrics(lyrics) {
   return lyrics.replace(/\r\n/g, '\n').trim();
 }
 
-export function createSong({ id, title, artist = '', lyrics = '', youtubeUrl = '', presenter = '' }, now = new Date()) {
+export function normalizeMissingWordIndexes(value) {
+  if (!Array.isArray(value)) {
+    return null;
+  }
+  return [...new Set(value.filter((index) => Number.isInteger(index) && index >= 0))]
+    .sort((first, second) => first - second);
+}
+
+export function createSong({ id, title, artist = '', lyrics = '', youtubeUrl = '', presenter = '', missingWordIndexes = null }, now = new Date()) {
   const timestamp = now.toISOString();
   return {
     id: id ?? crypto.randomUUID(),
@@ -16,12 +24,13 @@ export function createSong({ id, title, artist = '', lyrics = '', youtubeUrl = '
     lyrics: normalizeLyrics(lyrics),
     youtubeUrl: normalizeYouTubeUrl(youtubeUrl),
     presenter: normalizePresenter(presenter),
+    missingWordIndexes: normalizeMissingWordIndexes(missingWordIndexes),
     createdAt: timestamp,
     updatedAt: timestamp,
   };
 }
 
-export function updateSong(song, { title, artist = '', lyrics = '', youtubeUrl = song.youtubeUrl ?? '', presenter = song.presenter ?? '' }, now = new Date()) {
+export function updateSong(song, { title, artist = '', lyrics = '', youtubeUrl = song.youtubeUrl ?? '', presenter = song.presenter ?? '', missingWordIndexes = song.missingWordIndexes ?? null }, now = new Date()) {
   return {
     ...song,
     title: title.trim(),
@@ -29,6 +38,7 @@ export function updateSong(song, { title, artist = '', lyrics = '', youtubeUrl =
     lyrics: normalizeLyrics(lyrics),
     youtubeUrl: normalizeYouTubeUrl(youtubeUrl),
     presenter: normalizePresenter(presenter),
+    missingWordIndexes: normalizeMissingWordIndexes(missingWordIndexes),
     updatedAt: now.toISOString(),
   };
 }
@@ -64,6 +74,7 @@ export function loadSongs(storage) {
           ...song,
           youtubeUrl: normalizeYouTubeUrl(song.youtubeUrl),
           presenter: normalizePresenter(song.presenter),
+          missingWordIndexes: normalizeMissingWordIndexes(song.missingWordIndexes),
         }))
       : [];
   } catch {

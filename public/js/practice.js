@@ -55,8 +55,21 @@ export function getMissingWordCount(points, totalWords) {
   return Math.min(Math.max(0, totalWords), requestedCount);
 }
 
-export function createGame(lyrics, points, random = Math.random) {
+function maskSelectedTokens(tokens, selectedIndexes) {
+  const hiddenIndexes = new Set(
+    selectedIndexes.filter((index) => tokens[index]?.type === 'word'),
+  );
+  return tokens.map((token, index) =>
+    hiddenIndexes.has(index) ? { ...token, hidden: true, revealed: false } : token,
+  );
+}
+
+export function createGame(lyrics, points, random = Math.random, missingWordIndexes = null) {
   const tokens = tokenizeLyrics(lyrics);
+  if (Array.isArray(missingWordIndexes)) {
+    return maskSelectedTokens(tokens, missingWordIndexes);
+  }
+
   const totalWords = tokens.filter((token) => token.type === 'word').length;
   return maskTokens(tokens, getMissingWordCount(points, totalWords), random);
 }

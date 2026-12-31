@@ -45,6 +45,24 @@ test('crée une partie avec le nombre exact de mots masqués', () => {
   assert.equal(getPracticeProgress(createGame(lyrics, 50, () => 0)).total, 10);
 });
 
+test('utilise les mots sélectionnés dans l’édition pour le mode jeu', () => {
+  const tokens = tokenizeLyrics('One two three');
+  const wordIndexes = tokens
+    .map((token, index) => token.type === 'word' ? index : -1)
+    .filter((index) => index !== -1);
+  const gameTokens = createGame('One two three', 50, () => 0, [wordIndexes[1]]);
+
+  assert.deepEqual(
+    gameTokens.filter((token) => token.hidden).map((token) => token.value),
+    ['two'],
+  );
+});
+
+test('conserve une sélection vide sans masquage automatique', () => {
+  const gameTokens = createGame('One two', 50, () => 0, []);
+  assert.equal(getPracticeProgress(gameTokens).total, 0);
+});
+
 test('révèle les mots un par un puis tous les mots', () => {
   let tokens = createPractice('One two', 0.5, () => 0);
   const hiddenIndex = tokens.findIndex((token) => token.hidden);

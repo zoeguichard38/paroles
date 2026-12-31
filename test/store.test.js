@@ -5,6 +5,7 @@ import {
   createSong,
   deleteSong,
   loadSongs,
+  normalizeMissingWordIndexes,
   saveSongs,
   searchSongs,
   updateSong,
@@ -31,6 +32,7 @@ test('crée une chanson normalisée', () => {
     lyrics: 'First line\nSecond line',
     youtubeUrl: '',
     presenter: '',
+    missingWordIndexes: null,
     createdAt: '2026-01-01T00:00:00.000Z',
     updatedAt: '2026-01-01T00:00:00.000Z',
   });
@@ -75,6 +77,12 @@ test('enregistre et normalise le présentateur', () => {
 
   assert.equal(song.presenter, 'Zoé Martin');
   assert.equal(updated.presenter, 'Alice');
+});
+
+test('normalise la sélection des mots manquants', () => {
+  assert.deepEqual(normalizeMissingWordIndexes([4, 2, 4, -1, 1.5]), [2, 4]);
+  assert.deepEqual(normalizeMissingWordIndexes([]), []);
+  assert.equal(normalizeMissingWordIndexes(null), null);
 });
 
 test('recherche dans le titre, l’artiste et les paroles', () => {
