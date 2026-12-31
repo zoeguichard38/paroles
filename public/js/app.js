@@ -390,6 +390,15 @@ function closeDialog() {
   state.dialogMissingWordIndexes = null;
 }
 
+function openGameSession(songId = null) {
+  state.practice = null;
+  state.gameFilter = false;
+  state.page = 1;
+  exitFullscreen();
+  render();
+  window.dispatchEvent(new CustomEvent('paroles:open-game-session', { detail: { songId } }));
+}
+
 function startPractice(songId, mode = 'practice') {
   const song = state.songs.find((item) => item.id === songId);
   if (!song) {
@@ -402,6 +411,11 @@ function startPractice(songId, mode = 'practice') {
     render();
     elements.currentPresenter.setCustomValidity('Cette chanson ne correspond pas à ton présentateur.');
     elements.currentPresenter.reportValidity();
+    return;
+  }
+
+  if (mode === 'game') {
+    openGameSession(songId);
     return;
   }
 
@@ -507,6 +521,11 @@ async function importLibraryData(file) {
   showDataStatus(`${state.songs.length} ${label}.`);
 }
 
+window.addEventListener('paroles:presenter-changed', (event) => {
+  state.presenter = normalizePresenter(event.detail?.presenter);
+  elements.currentPresenter.value = state.presenter;
+  elements.currentPresenter.setCustomValidity('');
+});
 elements.exportLibrary.addEventListener('click', exportLibraryData);
 elements.importLibrary.addEventListener('click', () => elements.importFile.click());
 elements.importFile.addEventListener('change', async (event) => {
