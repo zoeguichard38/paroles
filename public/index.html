@@ -100,6 +100,7 @@
       </section>
 
       <section class="practice" id="practice" aria-labelledby="practice-title" hidden>
+        <div class="practice-header">
         <div class="section-heading">
           <div>
             <p class="eyebrow" id="practice-eyebrow">Mode entraînement</p>
@@ -132,20 +133,22 @@
             <button class="button button-secondary" id="reveal-all" type="button">Tout révéler</button>
           </div>
         </div>
-        <div class="practice-navigation" id="practice-navigation" aria-label="Navigation entre les chansons">
-          <button class="button button-secondary" id="previous-song" type="button">← Précédent</button>
-          <p class="practice-position" id="practice-position" aria-live="polite"></p>
-          <button class="button button-secondary" id="next-song" type="button">Suivant →</button>
         </div>
         <div class="practice-video" id="practice-video" hidden></div>
         <div class="practice-lyrics" id="practice-lyrics" tabindex="0"></div>
         <div class="practice-footer">
           <p id="practice-message"></p>
           <p class="practice-progress" id="practice-progress"></p>
+          <div class="practice-navigation" id="practice-navigation" aria-label="Navigation entre les chansons">
+            <button class="button button-secondary" id="previous-song" type="button">← Précédent</button>
+            <p class="practice-position" id="practice-position" aria-live="polite"></p>
+            <button class="button button-secondary" id="next-song" type="button">Suivant →</button>
+          </div>
         </div>
       </section>
 
       <section class="practice is-game" id="game-session" aria-labelledby="game-session-title" hidden>
+        <div class="practice-header">
         <div class="section-heading">
           <div>
             <p class="eyebrow">Mode jeu · 2 chansons par participant</p>
@@ -156,6 +159,7 @@
             <button class="button button-secondary" id="game-toggle-fullscreen" type="button">Plein écran</button>
             <button class="icon-button" id="game-close" type="button" aria-label="Fermer la partie">×</button>
           </div>
+        </div>
         </div>
         <details class="leaderboard" id="game-leaderboard" open>
           <summary>Classement</summary>
@@ -203,13 +207,6 @@
             <button class="button button-primary" id="validate-song" type="button">Valider la chanson</button>
           </div>
         </div>
-        <div class="game-session-actions" id="game-session-actions" hidden>
-          <button class="button button-secondary" id="game-back-to-song" type="button">Modifier la chanson</button>
-          <button class="button button-primary" id="game-validate-correct" type="button">Valider les paroles</button>
-          <button class="button button-secondary" id="game-validate-wrong" type="button">Mots incorrects</button>
-          <button class="button button-primary" id="game-next-player" type="button">Joueur suivant</button>
-          <button class="button button-secondary" id="game-undo-validation" type="button">Annuler la validation</button>
-        </div>
         <div class="game-session-finished" id="game-session-finished" hidden>
           <h3>Partie terminée</h3>
           <p>Chaque participant a joué deux chansons.</p>
@@ -220,6 +217,13 @@
         <div class="practice-footer" id="game-session-footer">
           <p id="game-session-message"></p>
           <p class="practice-progress" id="game-session-progress"></p>
+          <div class="game-session-actions" id="game-session-actions" hidden>
+            <button class="button button-secondary" id="game-back-to-song" type="button">Modifier la chanson</button>
+            <button class="button button-primary" id="game-validate-correct" type="button">Valider les paroles</button>
+            <button class="button button-secondary" id="game-validate-wrong" type="button">Mots incorrects</button>
+            <button class="button button-primary" id="game-next-player" type="button">Joueur suivant</button>
+            <button class="button button-secondary" id="game-undo-validation" type="button">Annuler la validation</button>
+          </div>
         </div>
       </section>
     </main>

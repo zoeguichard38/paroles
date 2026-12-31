@@ -441,6 +441,47 @@ h2 {
   background: linear-gradient(135deg, #eff6ff, #dbeafe);
 }
 
+.practice.is-validating::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  background: rgb(0 80 255);
+  opacity: 0.28;
+  animation: validation-sequence 5s linear forwards;
+}
+
+.practice.is-validating > * {
+  z-index: 31;
+}
+
+.practice.is-validating > :not(.practice-header):not(.practice-footer) {
+  position: relative;
+}
+
+.practice.is-validating .practice-header,
+.practice.is-validating .practice-footer {
+  background: rgb(239 246 255 / 78%);
+}
+
+.practice.validation-correct {
+  --validation-result-color: rgb(0 180 80);
+}
+
+.practice.validation-wrong {
+  --validation-result-color: rgb(255 60 60);
+}
+
+@keyframes validation-sequence {
+  0%, 39.99% {
+    background: rgb(0 80 255);
+  }
+  40%, 100% {
+    background: var(--validation-result-color);
+  }
+}
+
 .practice .section-heading {
   margin-bottom: 14px;
 }
@@ -449,13 +490,29 @@ h2 {
   margin-top: 4px;
 }
 
+.practice-header {
+  position: sticky;
+  top: 0;
+  z-index: 13;
+  padding: 10px 0;
+  background: linear-gradient(135deg, #eff6ff, #f0f9ff);
+}
+
+.practice-header .practice-toolbar {
+  position: static;
+  z-index: auto;
+  padding: 0 0 14px;
+  background: transparent;
+}
+
 .practice-toolbar {
   display: flex;
   align-items: end;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px;
-  padding-bottom: 14px;
+  padding: 10px 0 14px;
+  background: linear-gradient(135deg, #eff6ff, #f0f9ff);
 }
 
 .practice-controls {
@@ -648,14 +705,31 @@ h2 {
 }
 
 .practice-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 12;
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 8px;
+  padding: 10px 0;
+  border-top: 1px solid #bfdbfe;
   color: #64748b;
+  background: rgb(239 246 255 / 96%);
   font-size: 0.8rem;
+}
+
+.practice-footer .practice-navigation,
+.practice-footer .game-session-actions {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.practice-footer .game-session-actions {
+  justify-content: center;
+  text-align: center;
 }
 
 .practice-footer p {
@@ -1259,6 +1333,11 @@ dialog select:focus {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .practice.is-validating::after {
+    animation: none;
+    background: var(--validation-result-color);
+  }
+
   .button,
   .hero-decoration span {
     animation: none;

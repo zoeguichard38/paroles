@@ -75,6 +75,8 @@ const session = {
   validationErrors: new Set(),
   feedback: '',
   validating: false,
+  visualValidation: false,
+  validationResult: null,
   history: [],
   lastAward: null,
 };
@@ -125,6 +127,8 @@ function resetAnswers() {
   session.validationErrors = new Set();
   session.feedback = '';
   session.validating = false;
+  session.visualValidation = false;
+  session.validationResult = null;
 }
 
 function refreshWledConfig() {
@@ -162,9 +166,10 @@ function getLyricsMessage(progress) {
     return session.feedback;
   }
   if (session.stage === 'result') {
-    return session.lastAward > 0
+    const message = session.lastAward > 0
       ? `${getCurrentParticipant()?.name ?? 'Le joueur'} gagne ${session.lastAward} points.`
       : 'Validation enregistrée sans point.';
+    return `${message} Réponses affichées.`;
   }
   if (isTypingMode()) {
     return progress.remaining === 0
@@ -319,7 +324,7 @@ function renderLyrics() {
     if (token.type === 'text') {
       return escapeHtml(token.value);
     }
-    if (token.hidden && !token.revealed && token.maskable !== false) {
+    if (token.hidden && !token.revealed && token.maskable !== false && session.stage !== 'result') {
       if (isTypingMode()) {
         const answer = session.answers[index] ?? '';
         const hasError = session.validationErrors.has(index);
@@ -358,6 +363,10 @@ function renderActions() {
 function render() {
   section.hidden = !session.active;
   document.body.classList.toggle('mode-active', session.active);
+  const showValidation = session.active && session.validating && session.visualValidation;
+  section.classList.toggle('is-validating', showValidation);
+  section.classList.toggle('validation-correct', showValidation && session.validationResult === true);
+  section.classList.toggle('validation-wrong', showValidation && session.validationResult === false);
   if (!session.active) {
     clearVideo();
     return;
@@ -530,6 +539,8 @@ async function validateWords(correct) {
   };
   const requestId = ++validationRequest;
   session.validating = true;
+  session.visualValidation = false;
+  session.validationResult = null;
   session.feedback = '';
   render();
 
@@ -540,7 +551,9 @@ async function validateWords(correct) {
     return;
   }
   if (wledEnabled) {
-    elements.message.textContent = 'Validation des lumières en cours…';
+    session.visualValidation = true;
+    session.validationResult = correct === true;
+    render();
   }
 
   let wledError = null;
@@ -556,6 +569,8 @@ async function validateWords(correct) {
   }
 
   session.validating = false;
+  session.visualValidation = false;
+  session.validationResult = null;
   session.history.push(snapshot);
   if (correct && isTypingMode()) {
     session.validationErrors = new Set();

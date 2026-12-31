@@ -23,6 +23,7 @@ Une petite application web pour gérer tes chansons et leurs paroles.
 - Révéler les mots un par un dans le jeu ou toutes les paroles d’un coup dans l’entraînement
 - Servir l’application avec Node.js et persister la bibliothèque dans une base JSON locale via `GET`/`PUT /api/library`
 - Configurer deux WLED depuis l’interface et synchroniser une animation bleue de 2 secondes, puis vert ou rouge pendant 3 secondes avant de restaurer leur état
+- Garder les contrôles visibles pendant la lecture et afficher les réponses après validation, avec la même teinte bleu/vert/rouge à l’écran que sur les WLED
 - Conserver une copie dans le stockage local du navigateur et utiliser ce fallback si le serveur est indisponible
 - Exporter et importer la bibliothèque et le présentateur courant dans un fichier JSON pour les transférer ; l'import remplace les données après confirmation
 
