@@ -39,7 +39,7 @@
           </div>
           <div class="library-tools">
             <label class="presenter-field">
-              <span>Toi</span>
+              <span>Toi (jeu)</span>
               <input id="current-presenter" type="text" placeholder="Ton nom de présentateur" autocomplete="name" />
             </label>
             <label class="search-field">
@@ -47,6 +47,21 @@
               <input id="search" type="search" placeholder="Rechercher..." />
             </label>
           </div>
+        </div>
+        <div class="library-filters">
+          <label class="filter-field" id="presenter-filter-field">
+            <span>Présentateur</span>
+            <select id="presenter-filter">
+              <option value="all">Tous les présentateurs</option>
+            </select>
+          </label>
+          <label class="filter-field">
+            <span>Trier par</span>
+            <select id="sort-songs">
+              <option value="title">Titre</option>
+              <option value="artist">Artiste</option>
+            </select>
+          </label>
         </div>
         <div id="song-list" class="song-list"></div>
       </section>

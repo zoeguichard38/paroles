@@ -194,6 +194,36 @@ h2 {
   gap: 8px;
 }
 
+.library-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.filter-field {
+  display: grid;
+  gap: 4px;
+  color: #627268;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.filter-field select {
+  min-width: 180px;
+  padding: 8px 10px;
+  border: 1px solid #e9d5ff;
+  border-radius: 8px;
+  outline: none;
+  color: #2d2540;
+  background: #fff;
+}
+
+.filter-field select:focus {
+  border-color: #7c3aed;
+  box-shadow: 0 0 0 3px rgb(124 58 237 / 12%);
+}
+
 .presenter-field {
   display: grid;
   gap: 4px;
@@ -797,6 +827,13 @@ dialog textarea:focus {
     flex-direction: column;
   }
 
+  .library-filters {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .filter-field,
+  .filter-field select,
   .presenter-field,
   .presenter-field input,
   .search-field,

@@ -6,7 +6,8 @@ Une petite application web pour gérer tes chansons et leurs paroles.
 
 - Ajouter, modifier et supprimer une chanson
 - Associer un lien YouTube à une chanson et lancer la vidéo dans le mode entraînement
-- Associer un présentateur à chaque chanson et filtrer le mode jeu sur tes chansons
+- Associer un présentateur à chaque chanson, filtrer la bibliothèque par présentateur et trier par titre ou artiste
+- Filtrer le mode jeu sur le présentateur courant
 - Rechercher dans les titres, les artistes, les présentateurs et les paroles
 - S’entraîner avec des mots masqués à différents niveaux de difficulté et naviguer entre toutes les chansons avec Précédent/Suivant
 - Passer les modes entraînement et jeu en plein écran pour les utiliser sur une télé

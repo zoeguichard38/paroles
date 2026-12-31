@@ -16,6 +16,7 @@ import {
   tokenizeLyrics,
 } from './practice.js';
 import { getAdjacentSongIndex } from './navigation.js';
+import { sortSongs } from './sort.js';
 import {
   filterSongsByPresenter,
   isSamePresenter,
@@ -28,6 +29,8 @@ import { getYouTubeEmbedUrl, getYouTubeVideoId, normalizeYouTubeUrl } from './yo
 const state = {
   songs: loadSongs(localStorage),
   presenter: loadPresenter(localStorage),
+  presenterFilter: 'all',
+  sortBy: 'title',
   query: '',
   editingId: null,
   dialogMissingWordIndexes: null,
@@ -55,6 +58,9 @@ const elements = {
   previousSong: document.querySelector('#previous-song'),
   practiceNavigation: document.querySelector('#practice-navigation'),
   practicePosition: document.querySelector('#practice-position'),
+  presenterFilter: document.querySelector('#presenter-filter'),
+  presenterFilterField: document.querySelector('#presenter-filter-field'),
+  sortSongs: document.querySelector('#sort-songs'),
   lyricsPickerCount: document.querySelector('#lyrics-picker-count'),
   lyricsWordList: document.querySelector('#lyrics-word-list'),
   practice: document.querySelector('#practice'),
@@ -156,8 +162,34 @@ function getGamePoints() {
   return Math.max(0, Number(elements.gamePoints.value) || 0);
 }
 
+function getOrderedSongs() {
+  return sortSongs(state.songs, state.sortBy);
+}
+
 function getGameSongs() {
-  return filterSongsByPresenter(state.songs, state.presenter);
+  return sortSongs(filterSongsByPresenter(state.songs, state.presenter), state.sortBy);
+}
+
+function renderPresenterFilter() {
+  const presenters = [...new Set(state.songs.map((song) => song.presenter).filter(Boolean))]
+    .sort((first, second) => first.localeCompare(second, 'fr', { sensitivity: 'base' }));
+  const selectedPresenter = state.presenterFilter === 'all'
+    ? null
+    : presenters.find((presenter) => isSamePresenter(presenter, state.presenterFilter));
+
+  if (state.presenterFilter !== 'all' && !selectedPresenter) {
+    state.presenterFilter = 'all';
+  } else if (selectedPresenter) {
+    state.presenterFilter = selectedPresenter;
+  }
+
+  elements.presenterFilter.innerHTML = [
+    '<option value="all">Tous les présentateurs</option>',
+    ...presenters.map((presenter) => `<option value="${escapeHtml(presenter)}">${escapeHtml(presenter)}</option>`),
+  ].join('');
+  elements.presenterFilter.value = state.presenterFilter;
+  elements.presenterFilterField.hidden = state.gameFilter;
+  elements.sortSongs.value = state.sortBy;
 }
 
 function updateGamePointsPreview() {
@@ -208,12 +240,13 @@ function renderPractice() {
     return;
   }
 
-  const currentSongIndex = state.songs.findIndex((item) => item.id === song.id);
+  const orderedSongs = getOrderedSongs();
+  const currentSongIndex = orderedSongs.findIndex((item) => item.id === song.id);
   elements.practiceNavigation.hidden = isGame;
   if (!isGame && currentSongIndex !== -1) {
     elements.previousSong.disabled = currentSongIndex === 0;
-    elements.nextSong.disabled = currentSongIndex === state.songs.length - 1;
-    elements.practicePosition.textContent = `${currentSongIndex + 1} / ${state.songs.length}`;
+    elements.nextSong.disabled = currentSongIndex === orderedSongs.length - 1;
+    elements.practicePosition.textContent = `${currentSongIndex + 1} / ${orderedSongs.length}`;
   }
 
   const progress = getPracticeProgress(state.practice.tokens);
@@ -264,23 +297,30 @@ function renderPractice() {
 
 function render() {
   renderPractice();
+  renderPresenterFilter();
   elements.libraryTitle.textContent = state.gameFilter ? 'Chansons à jouer' : 'Mes chansons';
-  const availableSongs = state.gameFilter ? getGameSongs() : state.songs;
+  const hasPresenterFilter = !state.gameFilter && state.presenterFilter !== 'all';
+  let availableSongs = state.gameFilter ? getGameSongs() : getOrderedSongs();
+  if (hasPresenterFilter) {
+    availableSongs = filterSongsByPresenter(availableSongs, state.presenterFilter);
+  }
   const songs = searchSongs(availableSongs, state.query);
   if (songs.length === 0) {
-    const message = state.query
-      ? 'Aucune chanson ne correspond à ta recherche.'
-      : state.gameFilter
-        ? state.presenter
-          ? `Aucune chanson pour ${escapeHtml(state.presenter)}.`
-          : 'Indique ton nom de présentateur pour jouer.'
-        : 'Ta bibliothèque est vide pour le moment.';
-    const title = state.query
-      ? 'Aucun résultat'
-      : state.gameFilter
-        ? 'Aucun jeu disponible'
-        : 'Commence ta collection';
-    const showAdd = !state.query && (!state.gameFilter || state.songs.length === 0);
+    let message = 'Ta bibliothèque est vide pour le moment.';
+    let title = 'Commence ta collection';
+    if (state.query) {
+      message = 'Aucune chanson ne correspond à ta recherche.';
+      title = 'Aucun résultat';
+    } else if (state.gameFilter) {
+      message = state.presenter
+        ? `Aucune chanson pour ${escapeHtml(state.presenter)}.`
+        : 'Indique ton nom de présentateur pour jouer.';
+      title = 'Aucun jeu disponible';
+    } else if (hasPresenterFilter) {
+      message = `Aucune chanson pour ${escapeHtml(state.presenterFilter)}.`;
+      title = 'Aucun résultat';
+    }
+    const showAdd = !state.query && (state.songs.length === 0 || (!state.gameFilter && !hasPresenterFilter));
     elements.songList.innerHTML = `
       <div class="empty-state">
         <h3>${title}</h3>
@@ -363,11 +403,12 @@ function navigatePractice(offset) {
     return;
   }
 
-  const nextIndex = getAdjacentSongIndex(state.songs, state.practice.songId, offset);
+  const orderedSongs = getOrderedSongs();
+  const nextIndex = getAdjacentSongIndex(orderedSongs, state.practice.songId, offset);
   if (nextIndex === -1) {
     return;
   }
-  startPractice(state.songs[nextIndex].id, 'practice');
+  startPractice(orderedSongs[nextIndex].id, 'practice');
 }
 
 function exitFullscreen() {
@@ -397,6 +438,14 @@ elements.closeDialog.addEventListener('click', closeDialog);
 elements.cancelDialog.addEventListener('click', closeDialog);
 elements.search.addEventListener('input', (event) => {
   state.query = event.target.value;
+  render();
+});
+elements.presenterFilter.addEventListener('change', (event) => {
+  state.presenterFilter = event.target.value;
+  render();
+});
+elements.sortSongs.addEventListener('change', (event) => {
+  state.sortBy = event.target.value;
   render();
 });
 elements.currentPresenter.addEventListener('input', (event) => {
@@ -444,11 +493,12 @@ elements.clearMissingWords.addEventListener('click', () => {
 });
 elements.songYoutube.addEventListener('input', () => elements.songYoutube.setCustomValidity(''));
 elements.startPractice.addEventListener('click', () => {
-  if (state.songs.length === 0) {
+  const orderedSongs = getOrderedSongs();
+  if (orderedSongs.length === 0) {
     openDialog();
     return;
   }
-  startPractice(state.songs[0].id);
+  startPractice(orderedSongs[0].id);
 });
 elements.previousSong.addEventListener('click', () => navigatePractice(-1));
 elements.nextSong.addEventListener('click', () => navigatePractice(1));
