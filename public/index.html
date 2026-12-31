@@ -88,6 +88,21 @@
             </fieldset>
           </div>
           <button class="button button-secondary" id="save-wled" type="button">Enregistrer les WLED</button>
+          <div class="wled-test-panel">
+            <label class="wled-result-field">
+              Résultat à simuler
+              <select id="wled-simulation-result">
+                <option value="true">Juste (vert)</option>
+                <option value="false">Faux (rouge)</option>
+              </select>
+            </label>
+            <div class="wled-test-actions">
+              <button class="button button-secondary" id="simulate-wled-screen" type="button">Simuler à l’écran</button>
+              <button class="button button-secondary" id="test-wled" type="button">Tester les WLED</button>
+            </div>
+            <p class="wled-help">La simulation à l’écran ne contacte aucun appareil. Le test utilise la configuration enregistrée et restaure les lumières.</p>
+            <div class="wled-simulation-preview" id="wled-simulation-preview" aria-hidden="true" hidden></div>
+          </div>
           <p class="wled-status" id="wled-status" role="status" aria-live="polite"></p>
         </details>
         <p class="data-status" id="data-status" role="status" aria-live="polite" hidden></p>
