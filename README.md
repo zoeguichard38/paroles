@@ -16,6 +16,7 @@ Une petite application web pour gérer tes chansons et leurs paroles.
 - Afficher un tiret par lettre masquée dans les paroles
 - Révéler les mots un par un ou toutes les paroles d’un coup
 - Sauvegarder la bibliothèque dans le stockage local du navigateur
+- Exporter et importer la bibliothèque et le présentateur courant dans un fichier JSON, 100 % local sans backend ; l'import remplace les données après confirmation
 
 ## Lancer l’application
 

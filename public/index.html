@@ -62,7 +62,13 @@
               <option value="artist">Artiste</option>
             </select>
           </label>
+          <div class="data-actions">
+            <button class="button button-secondary" id="export-library" type="button">Exporter</button>
+            <button class="button button-secondary" id="import-library" type="button">Importer</button>
+            <input id="import-file" type="file" accept=".json,application/json" hidden />
+          </div>
         </div>
+        <p class="data-status" id="data-status" role="status" aria-live="polite" hidden></p>
         <div id="song-list" class="song-list"></div>
       </section>
 

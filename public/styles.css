@@ -201,6 +201,22 @@ h2 {
   margin-bottom: 16px;
 }
 
+.data-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.data-status {
+  margin: 0 0 16px;
+  color: #1d4ed8;
+  font-size: 0.85rem;
+}
+
+.data-status.is-error {
+  color: #b91c1c;
+}
+
 .filter-field {
   display: grid;
   gap: 4px;

@@ -18,6 +18,7 @@ import {
   revealWord,
   tokenizeLyrics,
 } from './practice.js';
+import { createLibraryExport, parseLibraryImport } from './library.js';
 import { getAdjacentSongIndex } from './navigation.js';
 import { sortSongs } from './sort.js';
 import {
@@ -47,11 +48,15 @@ const elements = {
   closeDialog: document.querySelector('#close-dialog'),
   clearMissingWords: document.querySelector('#clear-missing-words'),
   currentPresenter: document.querySelector('#current-presenter'),
+  dataStatus: document.querySelector('#data-status'),
   dialog: document.querySelector('#song-dialog'),
   dialogTitle: document.querySelector('#dialog-title'),
   difficulty: document.querySelector('#difficulty'),
   difficultyField: document.querySelector('#difficulty-field'),
+  exportLibrary: document.querySelector('#export-library'),
   form: document.querySelector('#song-form'),
+  importFile: document.querySelector('#import-file'),
+  importLibrary: document.querySelector('#import-library'),
   gameMode: document.querySelector('#game-mode'),
   gamePointsPreview: document.querySelector('#game-points-preview'),
   libraryTitle: document.querySelector('#library-title'),
@@ -428,6 +433,70 @@ function updateFullscreenButton() {
   );
 }
 
+function showDataStatus(message, isError = false) {
+  elements.dataStatus.textContent = message;
+  elements.dataStatus.hidden = false;
+  elements.dataStatus.classList.toggle('is-error', isError);
+}
+
+function exportLibraryData() {
+  const data = createLibraryExport(state.songs, state.presenter);
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `paroles-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 0);
+  showDataStatus('Export de la bibliothèque terminé.');
+}
+
+async function importLibraryData(file) {
+  const data = JSON.parse(await file.text());
+  const imported = parseLibraryImport(data);
+  if (!confirm('Importer ce fichier remplacera ta bibliothèque et ton présentateur courant. Continuer ?')) {
+    return;
+  }
+
+  state.songs = imported.songs;
+  state.presenter = imported.presenter;
+  state.presenterFilter = 'all';
+  state.query = '';
+  state.practice = null;
+  state.gameFilter = false;
+  state.dialogMissingWordIndexes = null;
+  saveSongs(localStorage, state.songs);
+  savePresenter(localStorage, state.presenter);
+  elements.currentPresenter.value = state.presenter;
+  elements.currentPresenter.setCustomValidity('');
+  elements.search.value = '';
+  exitFullscreen();
+  render();
+  const label = state.songs.length === 1 ? 'chanson importée' : 'chansons importées';
+  showDataStatus(`${state.songs.length} ${label}.`);
+}
+
+elements.exportLibrary.addEventListener('click', exportLibraryData);
+elements.importLibrary.addEventListener('click', () => elements.importFile.click());
+elements.importFile.addEventListener('change', async (event) => {
+  const [file] = event.target.files;
+  if (!file) {
+    return;
+  }
+
+  try {
+    await importLibraryData(file);
+  } catch (error) {
+    const message = error instanceof SyntaxError
+      ? 'Fichier JSON invalide.'
+      : error.message || 'Import impossible.';
+    showDataStatus(message, true);
+  } finally {
+    event.target.value = '';
+  }
+});
 elements.addSong.addEventListener('click', () => openDialog());
 elements.closeDialog.addEventListener('click', closeDialog);
 elements.cancelDialog.addEventListener('click', closeDialog);
