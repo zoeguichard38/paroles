@@ -2,6 +2,7 @@ import { normalizePresenter } from './presenter.js';
 import { normalizeYouTubeUrl } from './youtube.js';
 
 export const STORAGE_KEY = 'paroles.songs.v1';
+export const POINT_OPTIONS = [10, 20, 30, 40, 50];
 export const DEFAULT_POINTS = 10;
 
 export function normalizeLyrics(lyrics) {
@@ -9,14 +10,8 @@ export function normalizeLyrics(lyrics) {
 }
 
 export function normalizePoints(value) {
-  if (value === '' || value === null || value === undefined) {
-    return DEFAULT_POINTS;
-  }
   const numericValue = Number(value);
-  if (!Number.isFinite(numericValue) || numericValue < 0) {
-    return DEFAULT_POINTS;
-  }
-  return Math.round(numericValue);
+  return POINT_OPTIONS.includes(numericValue) ? numericValue : DEFAULT_POINTS;
 }
 
 export function normalizeMissingWordIndexes(value) {

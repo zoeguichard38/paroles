@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  POINT_OPTIONS,
   STORAGE_KEY,
   createSong,
   deleteSong,
@@ -83,11 +84,14 @@ test('enregistre et normalise le présentateur', () => {
 
 test('enregistre et normalise les points de la chanson', () => {
   const song = createSong({ id: 'song-1', title: 'Hello', points: 50 });
-  const updated = updateSong(song, { title: 'Hello again', points: 0 });
+  const updated = updateSong(song, { title: 'Hello again', points: 20 });
 
+  assert.deepEqual(POINT_OPTIONS, [10, 20, 30, 40, 50]);
   assert.equal(song.points, 50);
-  assert.equal(updated.points, 0);
+  assert.equal(updated.points, 20);
   assert.equal(normalizePoints('invalid'), 10);
+  assert.equal(normalizePoints(0), 10);
+  assert.equal(normalizePoints(25), 10);
   assert.equal(normalizePoints(undefined), 10);
 });
 
