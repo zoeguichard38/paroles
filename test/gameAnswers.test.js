@@ -3,6 +3,8 @@ import test from 'node:test';
 import {
   areAllAnswersCorrect,
   getAnswerResults,
+  getLiveAnswerResults,
+  getLiveAnswerSummary,
   getTypedProgress,
   isAnswerCorrect,
   normalizeAnswer,
@@ -37,4 +39,24 @@ test('identifie les bonnes et mauvaises réponses', () => {
   assert.deepEqual(results.map((result) => result.correct), [true, false]);
   assert.equal(areAllAnswersCorrect(tokens, answers), false);
   assert.equal(areAllAnswersCorrect(tokens, { 1: 'BONJOUR', 3: "l'amour" }), true);
+});
+
+test('résume les réponses non vides pour l’aperçu du présentateur', () => {
+  const answers = { 1: ' BONJOUR ', 3: 'love' };
+  const results = getLiveAnswerResults(tokens, answers);
+
+  assert.deepEqual(results.map((result) => ({ index: result.index, correct: result.correct })), [
+    { index: 1, correct: true },
+    { index: 3, correct: false },
+  ]);
+  assert.deepEqual(getLiveAnswerSummary(tokens, answers), {
+    filled: 2,
+    correct: 1,
+    incorrect: 1,
+  });
+  assert.deepEqual(getLiveAnswerSummary(tokens, { 1: ' ', 3: '' }), {
+    filled: 0,
+    correct: 0,
+    incorrect: 0,
+  });
 });

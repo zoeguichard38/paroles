@@ -17,6 +17,8 @@ import { getYouTubeEmbedUrl } from './youtube.js';
 import {
   areAllAnswersCorrect,
   getAnswerResults,
+  getLiveAnswerResults,
+  getLiveAnswerSummary,
   getTypedProgress,
 } from './gameAnswers.js';
 import { fetchWledConfig, sendWledFeedback } from './wledApi.js';
@@ -158,6 +160,25 @@ function updateProgress() {
   return progress;
 }
 
+function getLivePreviewMessage(progress) {
+  const summary = getLiveAnswerSummary(session.tokens, session.answers);
+  if (summary.filled === 0) {
+    return '';
+  }
+  if (summary.incorrect === 0 && progress.remaining === 0) {
+    return 'Aperçu présentateur : toutes les réponses sont correctes.';
+  }
+  const parts = [];
+  if (summary.correct > 0) {
+    parts.push(`${summary.correct} réponse${summary.correct > 1 ? 's' : ''} correcte${summary.correct > 1 ? 's' : ''}`);
+  }
+  if (summary.incorrect > 0) {
+    parts.push(`${summary.incorrect} réponse${summary.incorrect > 1 ? 's' : ''} incorrecte${summary.incorrect > 1 ? 's' : ''}`);
+  }
+  const message = `Aperçu présentateur : ${parts.join(' · ')}.`;
+  return summary.incorrect > 0 ? `${message} Corrige les champs rouges.` : message;
+}
+
 function getLyricsMessage(progress) {
   if (session.validating) {
     return wledEnabled ? 'Validation des lumières en cours…' : 'Validation en cours…';
@@ -172,6 +193,10 @@ function getLyricsMessage(progress) {
     return `${message} Réponses affichées.`;
   }
   if (isTypingMode()) {
+    const livePreview = getLivePreviewMessage(progress);
+    if (livePreview) {
+      return livePreview;
+    }
     return progress.remaining === 0
       ? 'Vérifie les réponses puis valide-les.'
       : 'Écris les mots manquants.';
@@ -320,6 +345,11 @@ function renderLyrics() {
   }
 
   const scrollTop = elements.lyrics.scrollTop;
+  const liveResults = new Map(
+    isTypingMode() && session.stage === 'playing' && !session.validating
+      ? getLiveAnswerResults(session.tokens, session.answers).map((result) => [result.index, result])
+      : [],
+  );
   elements.lyrics.innerHTML = session.tokens.map((token, index) => {
     if (token.type === 'text') {
       return escapeHtml(token.value);
@@ -328,8 +358,10 @@ function renderLyrics() {
       if (isTypingMode()) {
         const answer = session.answers[index] ?? '';
         const hasError = session.validationErrors.has(index);
+        const liveResult = liveResults.get(index);
+        const liveState = liveResult ? (liveResult.correct ? 'correct' : 'incorrect') : '';
         const disabled = session.stage === 'result' || session.validating ? ' disabled' : '';
-        return `<input class="lyric-answer${hasError ? ' is-incorrect' : ''}" type="text" data-answer-index="${index}" value="${escapeHtml(answer)}" aria-label="Mot manquant" aria-invalid="${hasError}" autocomplete="off" size="${Math.max(4, countWordLetters(token.value))}"${disabled} />`;
+        return `<input class="lyric-answer${hasError ? ' is-incorrect' : ''}" type="text" data-answer-index="${index}" data-live-state="${liveState}" value="${escapeHtml(answer)}" aria-label="Mot manquant" aria-invalid="${hasError || liveResult?.correct === false}" autocomplete="off" size="${Math.max(4, countWordLetters(token.value))}"${disabled} />`;
       }
       const blanks = '-'.repeat(countWordLetters(token.value));
       return `<button class="lyric-blank" type="button" data-token-index="${index}" aria-label="Révéler le mot masqué">${blanks}</button>`;
@@ -718,8 +750,11 @@ elements.lyrics.addEventListener('input', (event) => {
   session.answers[index] = input.value;
   session.validationErrors.delete(index);
   session.feedback = '';
+  const liveResult = getLiveAnswerResults(session.tokens, session.answers)
+    .find((result) => result.index === index);
   input.classList.remove('is-incorrect');
-  input.setAttribute('aria-invalid', 'false');
+  input.dataset.liveState = liveResult ? (liveResult.correct ? 'correct' : 'incorrect') : '';
+  input.setAttribute('aria-invalid', String(liveResult?.correct === false));
   const progress = updateProgress();
   renderActions();
   elements.message.textContent = getLyricsMessage(progress);

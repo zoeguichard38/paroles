@@ -686,10 +686,17 @@ h2 {
   outline-offset: 2px;
 }
 
-.lyric-answer.is-incorrect {
+.lyric-answer.is-incorrect,
+.lyric-answer[data-live-state="incorrect"] {
   border-color: #dc2626;
   color: #b91c1c;
   background: #fee2e2;
+}
+
+.lyric-answer[data-live-state="correct"] {
+  border-color: #16a34a;
+  color: #166534;
+  background: #f0fdf4;
 }
 
 .lyric-answer:disabled {
@@ -708,17 +715,22 @@ h2 {
   position: sticky;
   bottom: 0;
   z-index: 12;
+  margin-top: 8px;
+  border-top: 1px solid #bfdbfe;
+  color: #64748b;
+  background: rgb(239 246 255 / 96%);
+  font-size: 0.8rem;
+}
+
+.practice-footer-content {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 8px;
+  width: min(1200px, 100%);
+  margin: 0 auto;
   padding: 10px 0;
-  border-top: 1px solid #bfdbfe;
-  color: #64748b;
-  background: rgb(239 246 255 / 96%);
-  font-size: 0.8rem;
 }
 
 .practice-footer .practice-navigation,
@@ -794,6 +806,62 @@ body.mode-active .practice-lyrics {
   margin: 0;
   overflow-y: auto;
   border-radius: 0;
+}
+
+body.mode-active .practice,
+.practice:fullscreen {
+  padding: 0;
+}
+
+body.mode-active .practice > *,
+.practice:fullscreen > * {
+  width: min(1200px, calc(100% - 40px));
+}
+
+body.mode-active .practice > .practice-header,
+.practice:fullscreen > .practice-header,
+body.mode-active .practice > .practice-footer,
+.practice:fullscreen > .practice-footer {
+  width: 100%;
+  margin-right: 0;
+  margin-left: 0;
+}
+
+body.mode-active .practice-header,
+.practice:fullscreen .practice-header {
+  padding: 10px 20px;
+  border-bottom: 1px solid #bfdbfe;
+  background: rgb(239 246 255 / 96%);
+  box-shadow: 0 4px 12px rgb(37 99 235 / 8%);
+  backdrop-filter: blur(12px);
+}
+
+body.mode-active .practice-footer,
+.practice:fullscreen .practice-footer {
+  margin-top: 0;
+  padding: 10px 20px;
+  backdrop-filter: blur(12px);
+}
+
+body.mode-active .practice-footer-content,
+.practice:fullscreen .practice-footer-content {
+  padding: 0;
+}
+
+body.mode-active .practice-header > .section-heading,
+.practice:fullscreen .practice-header > .section-heading,
+body.mode-active .practice-header > .practice-toolbar,
+.practice:fullscreen .practice-header > .practice-toolbar {
+  width: min(1200px, 100%);
+  margin-right: auto;
+  margin-left: auto;
+}
+
+body.mode-active .practice.is-validating > .practice-header,
+.practice:fullscreen.is-validating > .practice-header,
+body.mode-active .practice.is-validating > .practice-footer,
+.practice:fullscreen.is-validating > .practice-footer {
+  background: rgb(239 246 255 / 78%);
 }
 
 dialog {

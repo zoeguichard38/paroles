@@ -16,6 +16,7 @@ Une petite application web pour gérer tes chansons et leurs paroles.
 - Choisir la chanson et les points avant chaque tour, faire valider la sélection par le présentateur et revenir en arrière si nécessaire
 - Valider globalement les paroles, attribuer les points ou zéro, puis annuler la validation si le présentateur se trompe
 - Choisir un mode de saisie au clavier pour écrire les mots manquants et les faire valider, avec signalement des réponses incorrectes
+- Afficher en direct un aperçu vert/rouge et un résumé pour le présentateur pendant la saisie, sans révéler les mots attendus
 - Choisir les points de chaque chanson dans l’éditeur parmi 10, 20, 30, 40 ou 50 : ils servent de valeur par défaut au mode jeu (10 points = 2 mots, 50 points = 10 mots)
 - Sélectionner les mots à masquer directement dans l’éditeur de paroles ; sans sélection, le calcul par points est conservé
 - Afficher un tiret par lettre masquée dans les paroles

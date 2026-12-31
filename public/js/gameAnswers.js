@@ -26,6 +26,21 @@ export function getAnswerResults(tokens, answers) {
   }).filter(Boolean);
 }
 
+export function getLiveAnswerResults(tokens, answers) {
+  return getAnswerResults(tokens, answers)
+    .filter((result) => normalizeAnswer(result.answer) !== '');
+}
+
+export function getLiveAnswerSummary(tokens, answers) {
+  const results = getLiveAnswerResults(tokens, answers);
+  const correct = results.filter((result) => result.correct).length;
+  return {
+    filled: results.length,
+    correct,
+    incorrect: results.length - correct,
+  };
+}
+
 export function getTypedProgress(tokens, answers) {
   const results = getAnswerResults(tokens, answers);
   const revealed = results.filter((result) => normalizeAnswer(result.answer) !== '').length;

@@ -137,12 +137,14 @@
         <div class="practice-video" id="practice-video" hidden></div>
         <div class="practice-lyrics" id="practice-lyrics" tabindex="0"></div>
         <div class="practice-footer">
-          <p id="practice-message"></p>
-          <p class="practice-progress" id="practice-progress"></p>
-          <div class="practice-navigation" id="practice-navigation" aria-label="Navigation entre les chansons">
-            <button class="button button-secondary" id="previous-song" type="button">← Précédent</button>
-            <p class="practice-position" id="practice-position" aria-live="polite"></p>
-            <button class="button button-secondary" id="next-song" type="button">Suivant →</button>
+          <div class="practice-footer-content">
+            <p id="practice-message"></p>
+            <p class="practice-progress" id="practice-progress"></p>
+            <div class="practice-navigation" id="practice-navigation" aria-label="Navigation entre les chansons">
+              <button class="button button-secondary" id="previous-song" type="button">← Précédent</button>
+              <p class="practice-position" id="practice-position" aria-live="polite"></p>
+              <button class="button button-secondary" id="next-song" type="button">Suivant →</button>
+            </div>
           </div>
         </div>
       </section>
@@ -215,14 +217,16 @@
         <div class="practice-video" id="game-session-video" hidden></div>
         <div class="practice-lyrics" id="game-session-lyrics" tabindex="0"></div>
         <div class="practice-footer" id="game-session-footer">
-          <p id="game-session-message"></p>
-          <p class="practice-progress" id="game-session-progress"></p>
-          <div class="game-session-actions" id="game-session-actions" hidden>
-            <button class="button button-secondary" id="game-back-to-song" type="button">Modifier la chanson</button>
-            <button class="button button-primary" id="game-validate-correct" type="button">Valider les paroles</button>
-            <button class="button button-secondary" id="game-validate-wrong" type="button">Mots incorrects</button>
-            <button class="button button-primary" id="game-next-player" type="button">Joueur suivant</button>
-            <button class="button button-secondary" id="game-undo-validation" type="button">Annuler la validation</button>
+          <div class="practice-footer-content">
+            <p id="game-session-message"></p>
+            <p class="practice-progress" id="game-session-progress"></p>
+            <div class="game-session-actions" id="game-session-actions" hidden>
+              <button class="button button-secondary" id="game-back-to-song" type="button">Modifier la chanson</button>
+              <button class="button button-primary" id="game-validate-correct" type="button">Valider les paroles</button>
+              <button class="button button-secondary" id="game-validate-wrong" type="button">Mots incorrects</button>
+              <button class="button button-primary" id="game-next-player" type="button">Joueur suivant</button>
+              <button class="button button-secondary" id="game-undo-validation" type="button">Annuler la validation</button>
+            </div>
           </div>
         </div>
       </section>
