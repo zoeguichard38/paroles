@@ -22,6 +22,7 @@ Une petite application web pour gérer tes chansons et leurs paroles.
 - Garder les passages entre crochets ou parenthèses visibles en entier, sans les masquer
 - Révéler les mots un par un dans le jeu ou toutes les paroles d’un coup dans l’entraînement
 - Servir l’application avec Node.js et persister la bibliothèque dans une base JSON locale via `GET`/`PUT /api/library`
+- Configurer deux WLED depuis l’interface et synchroniser une animation bleue de 2 secondes, puis vert ou rouge pendant 3 secondes avant de restaurer leur état
 - Conserver une copie dans le stockage local du navigateur et utiliser ce fallback si le serveur est indisponible
 - Exporter et importer la bibliothèque et le présentateur courant dans un fichier JSON pour les transférer ; l'import remplace les données après confirmation
 
@@ -40,6 +41,12 @@ DATA_FILE=/chemin/vers/library.json npm start
 ```
 
 Le serveur écoute uniquement sur `127.0.0.1`.
+
+## WLED
+
+La configuration des deux appareils est enregistrée dans `data/wled.json` (modifiable avec `WLED_DATA_FILE`). L’animation bleue utilise par défaut l’effet `Breathe`, configurable pour chaque WLED. Le serveur utilise l’API JSON WLED (`/json/state`, `/json/eff` et `/json/pal`) et restaure l’état initial après le feedback.
+
+Si l’authentification HTTP est activée sur un WLED, renseigne les identifiants côté serveur avec `WLED_USERNAME_1`, `WLED_PASSWORD_1`, `WLED_USERNAME_2` et `WLED_PASSWORD_2`, sans les écrire dans la configuration JSON.
 
 ## Tests
 

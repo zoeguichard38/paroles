@@ -19,6 +19,7 @@ import {
   getAnswerResults,
   getTypedProgress,
 } from './gameAnswers.js';
+import { fetchWledConfig, sendWledFeedback } from './wledApi.js';
 import {
   applyValidation,
   createParticipant,
@@ -73,6 +74,7 @@ const session = {
   answers: {},
   validationErrors: new Set(),
   feedback: '',
+  validating: false,
   history: [],
   lastAward: null,
 };
@@ -80,6 +82,10 @@ const session = {
 let songs = [];
 let presenter = '';
 let statusMessage = '';
+let validationRequest = 0;
+let wledEnabled = false;
+let wledConfigLoaded = false;
+let wledConfigPromise = null;
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>'"]/g, (character) => ({
@@ -114,9 +120,29 @@ function getCurrentProgress() {
 }
 
 function resetAnswers() {
+  validationRequest += 1;
   session.answers = {};
   session.validationErrors = new Set();
   session.feedback = '';
+  session.validating = false;
+}
+
+function refreshWledConfig() {
+  if (!wledConfigPromise) {
+    wledConfigPromise = fetchWledConfig()
+      .then((config) => {
+        wledEnabled = config.devices?.some((device) => device.enabled === true) ?? false;
+        wledConfigLoaded = true;
+      })
+      .catch(() => {
+        wledEnabled = false;
+        wledConfigLoaded = false;
+      })
+      .finally(() => {
+        wledConfigPromise = null;
+      });
+  }
+  return wledConfigPromise;
 }
 
 function updateProgress() {
@@ -129,6 +155,9 @@ function updateProgress() {
 }
 
 function getLyricsMessage(progress) {
+  if (session.validating) {
+    return wledEnabled ? 'Validation des lumières en cours…' : 'Validation en cours…';
+  }
   if (session.feedback) {
     return session.feedback;
   }
@@ -294,7 +323,7 @@ function renderLyrics() {
       if (isTypingMode()) {
         const answer = session.answers[index] ?? '';
         const hasError = session.validationErrors.has(index);
-        const disabled = session.stage === 'result' ? ' disabled' : '';
+        const disabled = session.stage === 'result' || session.validating ? ' disabled' : '';
         return `<input class="lyric-answer${hasError ? ' is-incorrect' : ''}" type="text" data-answer-index="${index}" value="${escapeHtml(answer)}" aria-label="Mot manquant" aria-invalid="${hasError}" autocomplete="off" size="${Math.max(4, countWordLetters(token.value))}"${disabled} />`;
       }
       const blanks = '-'.repeat(countWordLetters(token.value));
@@ -317,10 +346,13 @@ function renderActions() {
   elements.validateWrong.hidden = !isPlaying;
   elements.nextPlayer.hidden = !isResult;
   elements.undoValidation.hidden = !isResult || session.history.length === 0;
+  elements.backToSong.disabled = session.validating;
+  elements.nextPlayer.disabled = session.validating;
+  elements.undoValidation.disabled = session.validating;
   elements.validateCorrect.textContent = `Valider +${session.points} points`;
-  elements.validateCorrect.disabled = progress.remaining !== 0;
+  elements.validateCorrect.disabled = session.validating || progress.remaining !== 0;
   elements.validateWrong.textContent = isTypingMode() ? 'Valider 0 point' : 'Mots incorrects';
-  elements.validateWrong.disabled = isTypingMode() ? false : progress.remaining !== 0;
+  elements.validateWrong.disabled = session.validating || (isTypingMode() ? false : progress.remaining !== 0);
 }
 
 function render() {
@@ -375,6 +407,7 @@ function openGameSession(event) {
   session.lastAward = null;
   statusMessage = '';
   elements.gamePresenter.value = presenter;
+  refreshWledConfig();
   render();
   section.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
@@ -459,8 +492,8 @@ function backToSong() {
   render();
 }
 
-function validateWords(correct) {
-  if (session.stage !== 'playing') {
+async function validateWords(correct) {
+  if (session.stage !== 'playing' || session.validating) {
     return;
   }
   const participant = getCurrentParticipant();
@@ -483,7 +516,7 @@ function validateWords(correct) {
     return;
   }
 
-  session.history.push({
+  const snapshot = {
     participantId: participant.id,
     score: participant.score,
     turns: participant.turns,
@@ -494,16 +527,47 @@ function validateWords(correct) {
     answers: { ...session.answers },
     validationErrors: new Set(session.validationErrors),
     feedback: session.feedback,
-  });
+  };
+  const requestId = ++validationRequest;
+  session.validating = true;
+  session.feedback = '';
+  render();
+
+  if (!wledConfigLoaded) {
+    await refreshWledConfig();
+  }
+  if (requestId !== validationRequest || !session.active) {
+    return;
+  }
+  if (wledEnabled) {
+    elements.message.textContent = 'Validation des lumières en cours…';
+  }
+
+  let wledError = null;
+  if (wledEnabled) {
+    try {
+      await sendWledFeedback(correct);
+    } catch (error) {
+      wledError = error;
+    }
+  }
+  if (requestId !== validationRequest || !session.active) {
+    return;
+  }
+
+  session.validating = false;
+  session.history.push(snapshot);
   if (correct && isTypingMode()) {
     session.validationErrors = new Set();
   }
   session.participants = session.participants.map((item) =>
-    item.id === participant.id ? applyValidation(item, session.points, correct) : item,
+    item.id === snapshot.participantId ? applyValidation(item, snapshot.points, correct) : item,
   );
-  session.lastAward = correct ? session.points : 0;
+  session.lastAward = correct ? snapshot.points : 0;
   session.stage = 'result';
-  session.feedback = '';
+  session.feedback = wledError
+    ? 'WLED indisponible : la validation locale est enregistrée.'
+    : '';
   statusMessage = '';
   render();
 }

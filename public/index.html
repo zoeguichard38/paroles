@@ -68,6 +68,28 @@
             <input id="import-file" type="file" accept=".json,application/json" hidden />
           </div>
         </div>
+        <details class="wled-settings" id="wled-settings">
+          <summary>Configuration WLED</summary>
+          <p class="wled-help">Configurez les deux lumières du réseau local. Les identifiants éventuels restent côté serveur.</p>
+          <div class="wled-grid">
+            <fieldset>
+              <legend>WLED 1</legend>
+              <label>Nom<input id="wled-name-1" type="text" autocomplete="off" /></label>
+              <label>Adresse IP ou nom mDNS<input id="wled-address-1" type="text" placeholder="192.168.1.50" autocomplete="off" /></label>
+              <label>Animation bleue<input id="wled-effect-1" type="text" value="Breathe" autocomplete="off" /></label>
+              <label class="wled-enabled"><input id="wled-enabled-1" type="checkbox" /> Actif</label>
+            </fieldset>
+            <fieldset>
+              <legend>WLED 2</legend>
+              <label>Nom<input id="wled-name-2" type="text" autocomplete="off" /></label>
+              <label>Adresse IP ou nom mDNS<input id="wled-address-2" type="text" placeholder="192.168.1.51" autocomplete="off" /></label>
+              <label>Animation bleue<input id="wled-effect-2" type="text" value="Breathe" autocomplete="off" /></label>
+              <label class="wled-enabled"><input id="wled-enabled-2" type="checkbox" /> Actif</label>
+            </fieldset>
+          </div>
+          <button class="button button-secondary" id="save-wled" type="button">Enregistrer les WLED</button>
+          <p class="wled-status" id="wled-status" role="status" aria-live="polite"></p>
+        </details>
         <p class="data-status" id="data-status" role="status" aria-live="polite" hidden></p>
         <div id="song-list" class="song-list"></div>
         <nav class="pagination" id="pagination" aria-label="Pagination des chansons" hidden>
@@ -262,5 +284,6 @@
 
     <script type="module" src="/js/app.js"></script>
     <script type="module" src="/js/gameSessionApp.js"></script>
+    <script type="module" src="/js/wledSettings.js"></script>
   </body>
 </html>

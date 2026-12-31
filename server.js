@@ -4,9 +4,12 @@ import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseLibraryImport } from './public/js/library.js';
 import { readLibrary, writeLibrary } from './serverLibrary.js';
+import { readWledConfig, writeWledConfig } from './serverWled.js';
+import { normalizeWledConfig, runWledFeedback } from './wledClient.js';
 
 const root = fileURLToPath(new URL('./public', import.meta.url));
 const defaultDatabasePath = fileURLToPath(new URL('./data/library.json', import.meta.url));
+const defaultWledDatabasePath = fileURLToPath(new URL('./data/wled.json', import.meta.url));
 const contentTypes = {
   '.css': 'text/css; charset=utf-8',
   '.html': 'text/html; charset=utf-8',
@@ -23,13 +26,25 @@ function sendJson(response, statusCode, data) {
   response.end(JSON.stringify(data));
 }
 
+function isAllowedWledOrigin(request) {
+  const origin = request.headers.origin;
+  if (!origin) {
+    return true;
+  }
+  try {
+    return ['127.0.0.1', 'localhost', '[::1]'].includes(new URL(origin).hostname);
+  } catch {
+    return false;
+  }
+}
+
 async function readJsonBody(request) {
   const chunks = [];
   let size = 0;
   for await (const chunk of request) {
     size += chunk.length;
     if (size > 1_000_000) {
-      const error = new Error('La bibliothèque est trop volumineuse.');
+      const error = new Error('La requête est trop volumineuse.');
       error.statusCode = 413;
       throw error;
     }
@@ -71,8 +86,13 @@ async function serveStatic(request, response, pathname) {
   }
 }
 
-export function createParolesServer({ databasePath = defaultDatabasePath } = {}) {
+export function createParolesServer({
+  databasePath = defaultDatabasePath,
+  wledDatabasePath = defaultWledDatabasePath,
+  wledFeedbackOptions = {},
+} = {}) {
   let writeQueue = Promise.resolve();
+  let wledWriteQueue = Promise.resolve();
 
   return createServer(async (request, response) => {
     try {
@@ -96,6 +116,75 @@ export function createParolesServer({ databasePath = defaultDatabasePath } = {})
           return;
         }
         sendJson(response, 405, { error: 'Méthode non autorisée.' });
+        return;
+      }
+
+      if ((url.pathname === '/api/wled' || url.pathname === '/api/wled/feedback')
+        && !isAllowedWledOrigin(request)) {
+        sendJson(response, 403, { error: 'Origine non autorisée.' });
+        return;
+      }
+
+      if (url.pathname === '/api/wled') {
+        if (request.method === 'GET') {
+          sendJson(response, 200, await readWledConfig(wledDatabasePath));
+          return;
+        }
+        if (request.method === 'PUT') {
+          let data;
+          try {
+            data = normalizeWledConfig(await readJsonBody(request));
+          } catch (error) {
+            error.statusCode ??= 400;
+            throw error;
+          }
+          const operation = wledWriteQueue.then(() => writeWledConfig(wledDatabasePath, data));
+          wledWriteQueue = operation.catch(() => {});
+          sendJson(response, 200, await operation);
+          return;
+        }
+        sendJson(response, 405, { error: 'Méthode non autorisée.' });
+        return;
+      }
+
+      if (url.pathname === '/api/wled/feedback') {
+        if (request.method !== 'POST') {
+          sendJson(response, 405, { error: 'Méthode non autorisée.' });
+          return;
+        }
+        let data;
+        try {
+          data = await readJsonBody(request);
+        } catch (error) {
+          error.statusCode ??= 400;
+          throw error;
+        }
+        if (typeof data?.correct !== 'boolean') {
+          const error = new Error('Le résultat de validation est invalide.');
+          error.statusCode = 400;
+          throw error;
+        }
+        const config = await readWledConfig(wledDatabasePath);
+        const devices = config.devices
+          .filter((device) => device.enabled)
+          .map((device) => {
+            const suffix = device.id === 'wled-1' ? '1' : '2';
+            return {
+              ...device,
+              username: process.env[`WLED_USERNAME_${suffix}`],
+              password: process.env[`WLED_PASSWORD_${suffix}`],
+            };
+          });
+        try {
+          sendJson(response, 200, await runWledFeedback(devices, {
+            ...wledFeedbackOptions,
+            correct: data.correct,
+          }));
+        } catch (error) {
+          error.statusCode = 502;
+          error.message = 'Impossible de contacter ou de configurer les WLED.';
+          throw error;
+        }
         return;
       }
 
@@ -126,7 +215,10 @@ if (isMainModule) {
   const databasePath = process.env.DATA_FILE
     ? resolve(process.env.DATA_FILE)
     : defaultDatabasePath;
-  const server = createParolesServer({ databasePath });
+  const wledDatabasePath = process.env.WLED_DATA_FILE
+    ? resolve(process.env.WLED_DATA_FILE)
+    : defaultWledDatabasePath;
+  const server = createParolesServer({ databasePath, wledDatabasePath });
   server.listen(port, '127.0.0.1', () => {
     console.log(`Paroles disponible sur http://127.0.0.1:${port}`);
   });

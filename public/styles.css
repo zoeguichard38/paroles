@@ -977,6 +977,80 @@ dialog select:focus {
   }
 }
 
+.wled-settings {
+  margin: 0 0 16px;
+  border: 1px solid #bfdbfe;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 65%);
+}
+
+.wled-settings summary {
+  padding: 10px 14px;
+  color: #1d4ed8;
+  cursor: pointer;
+  font-weight: 750;
+}
+
+.wled-help,
+.wled-status {
+  margin: 0 14px 10px;
+  color: #64748b;
+  font-size: 0.8rem;
+}
+
+.wled-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 0 14px 12px;
+}
+
+.wled-grid fieldset {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid #dbeafe;
+  border-radius: 8px;
+}
+
+.wled-grid legend {
+  padding: 0 4px;
+  color: #1e3a8a;
+  font-weight: 750;
+}
+
+.wled-grid label {
+  display: grid;
+  gap: 4px;
+  color: #475569;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.wled-grid input[type="text"] {
+  width: 100%;
+  padding: 7px 9px;
+  border: 1px solid #bfdbfe;
+  border-radius: 7px;
+  color: #172554;
+  background: #fff;
+}
+
+.wled-grid .wled-enabled {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.wled-settings > .button {
+  margin: 0 14px 10px;
+}
+
+.wled-status.is-error {
+  color: #b91c1c;
+}
+
 .leaderboard {
   margin: 0 0 14px;
   border: 1px solid #bfdbfe;
@@ -1174,6 +1248,12 @@ dialog select:focus {
 
 @media (max-width: 700px) {
   .game-session-setup {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 700px) {
+  .wled-grid {
     grid-template-columns: 1fr;
   }
 }
