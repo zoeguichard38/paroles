@@ -10,31 +10,117 @@
   <body>
     <header class="site-header">
       <a class="brand" href="/" aria-label="Paroles, accueil">
-        <span class="brand-mark" aria-hidden="true">P</span>
+        <span class="brand-mark" aria-hidden="true">♪</span>
         <span>Paroles</span>
       </a>
-      <button class="button button-primary" id="add-song" type="button">Ajouter une chanson</button>
+      <button class="button button-primary" id="add-song" type="button">Ajouter</button>
     </header>
 
     <main>
       <section class="hero">
-        <p class="eyebrow">Ton carnet de chansons</p>
-        <h1>Retrouve tes paroles,<br />apprends-les à ton rythme.</h1>
-        <p class="hero-copy">Ajoute tes chansons préférées et garde toutes leurs paroles au même endroit.</p>
+        <div>
+          <p class="eyebrow">✨ Ta scène à toi</p>
+          <h1>Tes paroles, en fête.</h1>
+          <p class="hero-copy">Choisis une chanson, joue avec les mots et amuse-toi.</p>
+        </div>
+        <div class="hero-actions">
+          <button class="button button-secondary" id="start-practice" type="button">S’entraîner</button>
+          <button class="button button-primary" id="start-game" type="button">Jouer</button>
+        </div>
+        <div class="hero-decoration" aria-hidden="true">
+          <span>♪</span><span>✦</span><span>★</span>
+        </div>
       </section>
 
-      <section class="library" aria-labelledby="library-title">
+      <section class="library" id="library" aria-labelledby="library-title">
         <div class="section-heading">
           <div>
-            <p class="eyebrow">Bibliothèque</p>
             <h2 id="library-title">Mes chansons</h2>
           </div>
-          <label class="search-field">
-            <span class="sr-only">Rechercher une chanson</span>
-            <input id="search" type="search" placeholder="Rechercher..." />
-          </label>
+          <div class="library-tools">
+            <label class="presenter-field">
+              <span>Toi (jeu)</span>
+              <input id="current-presenter" type="text" placeholder="Ton nom de présentateur" autocomplete="name" />
+            </label>
+            <label class="search-field">
+              <span class="sr-only">Rechercher une chanson</span>
+              <input id="search" type="search" placeholder="Rechercher..." />
+            </label>
+          </div>
         </div>
+        <div class="library-filters">
+          <label class="filter-field" id="presenter-filter-field">
+            <span>Présentateur</span>
+            <select id="presenter-filter">
+              <option value="all">Tous les présentateurs</option>
+            </select>
+          </label>
+          <label class="filter-field">
+            <span>Trier par</span>
+            <select id="sort-songs">
+              <option value="title">Titre</option>
+              <option value="artist">Artiste</option>
+            </select>
+          </label>
+          <div class="data-actions">
+            <button class="button button-secondary" id="export-library" type="button">Exporter</button>
+            <button class="button button-secondary" id="import-library" type="button">Importer</button>
+            <input id="import-file" type="file" accept=".json,application/json" hidden />
+          </div>
+        </div>
+        <p class="data-status" id="data-status" role="status" aria-live="polite" hidden></p>
         <div id="song-list" class="song-list"></div>
+        <nav class="pagination" id="pagination" aria-label="Pagination des chansons" hidden>
+          <button class="button button-secondary" id="previous-page" type="button">← Précédent</button>
+          <p class="page-position" id="page-position" aria-live="polite"></p>
+          <button class="button button-secondary" id="next-page" type="button">Suivant →</button>
+        </nav>
+      </section>
+
+      <section class="practice" id="practice" aria-labelledby="practice-title" hidden>
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow" id="practice-eyebrow">Mode entraînement</p>
+            <h2 id="practice-title"></h2>
+            <p class="song-artist" id="practice-artist"></p>
+          </div>
+          <div class="practice-heading-actions">
+            <button class="button button-secondary" id="toggle-fullscreen" type="button">Plein écran</button>
+            <button class="icon-button" id="close-practice" type="button" aria-label="Fermer le mode">×</button>
+          </div>
+        </div>
+        <div class="practice-toolbar">
+          <div class="practice-controls">
+            <div class="mode-switch" role="group" aria-label="Choisir le mode">
+              <button class="button button-secondary" id="practice-mode" type="button" aria-pressed="true">Entraînement</button>
+              <button class="button button-secondary" id="game-mode" type="button" aria-pressed="false">Jeu</button>
+            </div>
+            <label class="difficulty-field" id="difficulty-field">
+              Difficulté
+              <select id="difficulty">
+                <option value="0.15">Facile</option>
+                <option value="0.3" selected>Moyen</option>
+                <option value="0.5">Difficile</option>
+              </select>
+            </label>
+            <p class="game-points-preview" id="game-points-preview" hidden></p>
+          </div>
+          <div class="practice-actions">
+            <button class="button button-secondary" id="remask" type="button">Masquer à nouveau</button>
+            <button class="button button-secondary" id="reveal-all" type="button">Tout révéler</button>
+          </div>
+        </div>
+        <div class="practice-navigation" id="practice-navigation" aria-label="Navigation entre les chansons">
+          <button class="button button-secondary" id="previous-song" type="button">← Précédent</button>
+          <p class="practice-position" id="practice-position" aria-live="polite"></p>
+          <button class="button button-secondary" id="next-song" type="button">Suivant →</button>
+        </div>
+        <div class="practice-video" id="practice-video" hidden></div>
+        <div class="practice-lyrics" id="practice-lyrics" tabindex="0"></div>
+        <div class="practice-footer">
+          <p id="practice-message"></p>
+          <p class="practice-progress" id="practice-progress"></p>
+        </div>
       </section>
     </main>
 
@@ -56,9 +142,39 @@
           <input id="song-artist" name="artist" autocomplete="off" />
         </label>
         <label>
+          Présentateur (optionnel)
+          <input id="song-presenter" name="presenter" autocomplete="off" />
+        </label>
+        <label>
+          Points pour le mode jeu
+          <select id="song-points" name="points" required>
+            <option value="10">10</option>
+            <option value="20">20</option>
+            <option value="30">30</option>
+            <option value="40">40</option>
+            <option value="50">50</option>
+          </select>
+        </label>
+        <label>
+          Lien YouTube (optionnel)
+          <input id="song-youtube" name="youtubeUrl" type="url" placeholder="https://www.youtube.com/watch?v=..." />
+        </label>
+        <label>
           Paroles
           <textarea id="song-lyrics" name="lyrics" rows="12" required></textarea>
         </label>
+        <div class="lyrics-picker">
+          <div class="lyrics-picker-heading">
+            <div>
+              <p class="eyebrow">Mode jeu</p>
+              <h3>Mots à masquer</h3>
+            </div>
+            <button class="text-button" id="clear-missing-words" type="button">Réinitialiser</button>
+          </div>
+          <p class="lyrics-picker-help">Clique sur les mots à masquer. Sans sélection, les points sont utilisés.</p>
+          <div class="lyrics-word-list" id="lyrics-word-list"></div>
+          <p class="lyrics-picker-count" id="lyrics-picker-count" aria-live="polite"></p>
+        </div>
         <div class="dialog-actions">
           <button class="button button-secondary" id="cancel-dialog" type="button">Annuler</button>
           <button class="button button-primary" type="submit">Enregistrer</button>

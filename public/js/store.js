@@ -1,27 +1,53 @@
+import { normalizePresenter } from './presenter.js';
+import { normalizeYouTubeUrl } from './youtube.js';
+
 export const STORAGE_KEY = 'paroles.songs.v1';
+export const POINT_OPTIONS = [10, 20, 30, 40, 50];
+export const DEFAULT_POINTS = 10;
 
 export function normalizeLyrics(lyrics) {
   return lyrics.replace(/\r\n/g, '\n').trim();
 }
 
-export function createSong({ id, title, artist = '', lyrics = '' }, now = new Date()) {
+export function normalizePoints(value) {
+  const numericValue = Number(value);
+  return POINT_OPTIONS.includes(numericValue) ? numericValue : DEFAULT_POINTS;
+}
+
+export function normalizeMissingWordIndexes(value) {
+  if (!Array.isArray(value)) {
+    return null;
+  }
+  return [...new Set(value.filter((index) => Number.isInteger(index) && index >= 0))]
+    .sort((first, second) => first - second);
+}
+
+export function createSong({ id, title, artist = '', lyrics = '', youtubeUrl = '', presenter = '', points = DEFAULT_POINTS, missingWordIndexes = null }, now = new Date()) {
   const timestamp = now.toISOString();
   return {
     id: id ?? crypto.randomUUID(),
     title: title.trim(),
     artist: artist.trim(),
     lyrics: normalizeLyrics(lyrics),
+    youtubeUrl: normalizeYouTubeUrl(youtubeUrl),
+    presenter: normalizePresenter(presenter),
+    points: normalizePoints(points),
+    missingWordIndexes: normalizeMissingWordIndexes(missingWordIndexes),
     createdAt: timestamp,
     updatedAt: timestamp,
   };
 }
 
-export function updateSong(song, { title, artist = '', lyrics = '' }, now = new Date()) {
+export function updateSong(song, { title, artist = '', lyrics = '', youtubeUrl = song.youtubeUrl ?? '', presenter = song.presenter ?? '', points = song.points ?? DEFAULT_POINTS, missingWordIndexes = song.missingWordIndexes ?? null }, now = new Date()) {
   return {
     ...song,
     title: title.trim(),
     artist: artist.trim(),
     lyrics: normalizeLyrics(lyrics),
+    youtubeUrl: normalizeYouTubeUrl(youtubeUrl),
+    presenter: normalizePresenter(presenter),
+    points: normalizePoints(points),
+    missingWordIndexes: normalizeMissingWordIndexes(missingWordIndexes),
     updatedAt: now.toISOString(),
   };
 }
@@ -37,7 +63,7 @@ export function searchSongs(songs, query) {
   }
 
   return songs.filter((song) =>
-    [song.title, song.artist, song.lyrics].some((value) =>
+    [song.title, song.artist, song.lyrics, song.presenter ?? ''].some((value) =>
       value.toLocaleLowerCase().includes(normalizedQuery),
     ),
   );
@@ -50,7 +76,17 @@ export function loadSongs(storage) {
       return [];
     }
     const songs = JSON.parse(storedValue);
-    return Array.isArray(songs) ? songs : [];
+    return Array.isArray(songs)
+      ? songs
+        .filter((song) => song && typeof song === 'object')
+        .map((song) => ({
+          ...song,
+          youtubeUrl: normalizeYouTubeUrl(song.youtubeUrl),
+          presenter: normalizePresenter(song.presenter),
+          points: normalizePoints(song.points),
+          missingWordIndexes: normalizeMissingWordIndexes(song.missingWordIndexes),
+        }))
+      : [];
   } catch {
     return [];
   }
