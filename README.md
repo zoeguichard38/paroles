@@ -6,6 +6,8 @@ Une petite application web pour gérer tes chansons et leurs paroles.
 
 - Ajouter, modifier et supprimer une chanson
 - Rechercher dans les titres, les artistes et les paroles
+- S’entraîner avec des mots masqués à différents niveaux de difficulté
+- Révéler les mots un par un ou toutes les paroles d’un coup
 - Sauvegarder la bibliothèque dans le stockage local du navigateur
 
 ## Lancer l’application

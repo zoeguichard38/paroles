@@ -10,6 +10,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 body {
   margin: 0;
   min-width: 320px;
@@ -21,7 +25,8 @@ body {
 
 button,
 input,
-textarea {
+textarea,
+select {
   font: inherit;
 }
 
@@ -109,6 +114,20 @@ h2 {
   color: #59675f;
   font-size: 1.05rem;
   line-height: 1.7;
+}
+
+.hero-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 28px;
+}
+
+.text-link {
+  color: #285943;
+  font-weight: 700;
+  text-underline-offset: 4px;
 }
 
 .library {
@@ -248,6 +267,114 @@ h2 {
   color: #6a776f;
 }
 
+.practice {
+  margin-top: 24px;
+  padding: 28px;
+  border: 1px solid #cbd8ca;
+  border-radius: 24px;
+  background: #eaf0e5;
+  scroll-margin-top: 24px;
+}
+
+.practice .section-heading {
+  margin-bottom: 20px;
+}
+
+.practice .song-artist {
+  margin: 6px 0 0;
+}
+
+.practice-toolbar {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 16px 0;
+  border-top: 1px solid #d4ded0;
+  border-bottom: 1px solid #d4ded0;
+}
+
+.difficulty-field {
+  display: grid;
+  gap: 6px;
+  color: #42544a;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.difficulty-field select {
+  padding: 9px 12px;
+  border: 1px solid #cbd3c7;
+  border-radius: 9px;
+  color: #17221b;
+  background: #fff;
+}
+
+.practice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.practice-actions .button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.practice-lyrics {
+  padding: 30px 4px;
+  color: #24392d;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.25rem, 3vw, 1.65rem);
+  line-height: 2;
+  white-space: pre-wrap;
+}
+
+.lyric-blank {
+  display: inline;
+  padding: 0 3px;
+  border: 0;
+  border-bottom: 2px solid #6d8975;
+  border-radius: 0;
+  color: #527064;
+  background: transparent;
+  font: inherit;
+  line-height: inherit;
+  letter-spacing: 0.08em;
+}
+
+.lyric-blank:hover,
+.lyric-blank:focus-visible {
+  color: #285943;
+  background: #dce8d7;
+  outline: none;
+}
+
+.revealed-word {
+  border-radius: 4px;
+  background: #fff8d9;
+}
+
+.practice-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: #59675f;
+  font-size: 0.9rem;
+}
+
+.practice-footer p {
+  margin: 0;
+}
+
+.practice-progress {
+  color: #285943;
+  font-weight: 800;
+}
+
 dialog {
   width: min(620px, calc(100% - 32px));
   max-height: calc(100vh - 32px);
@@ -345,9 +472,20 @@ dialog textarea:focus {
     padding: 40px 0 48px;
   }
 
-  .library {
+  .library,
+  .practice {
     padding: 18px;
     border-radius: 18px;
+  }
+
+  .practice-toolbar,
+  .practice-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .practice-actions .button {
+    width: 100%;
   }
 
   .section-heading,

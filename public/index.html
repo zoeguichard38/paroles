@@ -20,10 +20,14 @@
       <section class="hero">
         <p class="eyebrow">Ton carnet de chansons</p>
         <h1>Retrouve tes paroles,<br />apprends-les à ton rythme.</h1>
-        <p class="hero-copy">Ajoute tes chansons préférées et garde toutes leurs paroles au même endroit.</p>
+        <p class="hero-copy">Ajoute tes chansons préférées, garde leurs paroles au même endroit et transforme-les en exercices.</p>
+        <div class="hero-actions">
+          <button class="button button-primary" id="start-practice" type="button">Commencer à s’entraîner</button>
+          <a class="text-link" href="#library">Voir ma bibliothèque</a>
+        </div>
       </section>
 
-      <section class="library" aria-labelledby="library-title">
+      <section class="library" id="library" aria-labelledby="library-title">
         <div class="section-heading">
           <div>
             <p class="eyebrow">Bibliothèque</p>
@@ -35,6 +39,36 @@
           </label>
         </div>
         <div id="song-list" class="song-list"></div>
+      </section>
+
+      <section class="practice" id="practice" aria-labelledby="practice-title" hidden>
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Mode entraînement</p>
+            <h2 id="practice-title"></h2>
+            <p class="song-artist" id="practice-artist"></p>
+          </div>
+          <button class="icon-button" id="close-practice" type="button" aria-label="Fermer l’entraînement">×</button>
+        </div>
+        <div class="practice-toolbar">
+          <label class="difficulty-field">
+            Difficulté
+            <select id="difficulty">
+              <option value="0.15">Facile</option>
+              <option value="0.3" selected>Moyen</option>
+              <option value="0.5">Difficile</option>
+            </select>
+          </label>
+          <div class="practice-actions">
+            <button class="button button-secondary" id="remask" type="button">Masquer à nouveau</button>
+            <button class="button button-secondary" id="reveal-all" type="button">Tout révéler</button>
+          </div>
+        </div>
+        <div class="practice-lyrics" id="practice-lyrics"></div>
+        <div class="practice-footer">
+          <p id="practice-message"></p>
+          <p class="practice-progress" id="practice-progress"></p>
+        </div>
       </section>
     </main>
 
