@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Gère tes chansons et apprends leurs paroles." />
+    <title>Paroles</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Paroles, accueil">
+        <span class="brand-mark" aria-hidden="true">P</span>
+        <span>Paroles</span>
+      </a>
+      <button class="button button-primary" id="add-song" type="button">Ajouter une chanson</button>
+    </header>
+
+    <main>
+      <section class="hero">
+        <p class="eyebrow">Ton carnet de chansons</p>
+        <h1>Retrouve tes paroles,<br />apprends-les à ton rythme.</h1>
+        <p class="hero-copy">Ajoute tes chansons préférées et garde toutes leurs paroles au même endroit.</p>
+      </section>
+
+      <section class="library" aria-labelledby="library-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Bibliothèque</p>
+            <h2 id="library-title">Mes chansons</h2>
+          </div>
+          <label class="search-field">
+            <span class="sr-only">Rechercher une chanson</span>
+            <input id="search" type="search" placeholder="Rechercher..." />
+          </label>
+        </div>
+        <div id="song-list" class="song-list"></div>
+      </section>
+    </main>
+
+    <dialog id="song-dialog">
+      <form id="song-form">
+        <div class="dialog-heading">
+          <div>
+            <p class="eyebrow">Bibliothèque</p>
+            <h2 id="dialog-title">Ajouter une chanson</h2>
+          </div>
+          <button class="icon-button" id="close-dialog" type="button" aria-label="Fermer">×</button>
+        </div>
+        <label>
+          Titre
+          <input id="song-title" name="title" required autocomplete="off" />
+        </label>
+        <label>
+          Artiste
+          <input id="song-artist" name="artist" autocomplete="off" />
+        </label>
+        <label>
+          Paroles
+          <textarea id="song-lyrics" name="lyrics" rows="12" required></textarea>
+        </label>
+        <div class="dialog-actions">
+          <button class="button button-secondary" id="cancel-dialog" type="button">Annuler</button>
+          <button class="button button-primary" type="submit">Enregistrer</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script type="module" src="/js/app.js"></script>
+  </body>
+</html>

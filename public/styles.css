@@ -1,0 +1,370 @@
+:root {
+  color-scheme: light;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #17221b;
+  background: #f5f3ed;
+  font-synthesis: none;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top right, #e4eddc 0, transparent 35rem),
+    #f5f3ed;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+.site-header {
+  width: min(1120px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: 24px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: inherit;
+  font-weight: 800;
+  font-size: 1.15rem;
+  text-decoration: none;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  color: #f5f3ed;
+  background: #285943;
+  font-family: Georgia, serif;
+}
+
+main {
+  width: min(1120px, calc(100% - 40px));
+  margin: 0 auto;
+  padding-bottom: 64px;
+}
+
+.hero {
+  padding: 64px 0 72px;
+  max-width: 760px;
+}
+
+.eyebrow {
+  margin: 0 0 10px;
+  color: #527064;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+h1,
+h2,
+p {
+  margin-top: 0;
+}
+
+h1 {
+  margin-bottom: 20px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(2.5rem, 7vw, 5.5rem);
+  font-weight: 500;
+  letter-spacing: -0.055em;
+  line-height: 0.98;
+}
+
+h2 {
+  margin-bottom: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 2rem;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+
+.hero-copy {
+  max-width: 520px;
+  margin-bottom: 0;
+  color: #59675f;
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+
+.library {
+  padding: 28px;
+  border: 1px solid #dedfd5;
+  border-radius: 24px;
+  background: rgb(255 255 255 / 65%);
+  box-shadow: 0 18px 60px rgb(40 60 45 / 6%);
+}
+
+.section-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.search-field input {
+  width: min(280px, 100%);
+  padding: 11px 14px;
+  border: 1px solid #d5d9d0;
+  border-radius: 12px;
+  outline: none;
+  background: #fff;
+}
+
+.search-field input:focus {
+  border-color: #527064;
+  box-shadow: 0 0 0 3px rgb(82 112 100 / 15%);
+}
+
+.song-list {
+  display: grid;
+  gap: 12px;
+}
+
+.song-card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid #e2e4dc;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.song-card h3 {
+  margin: 0 0 4px;
+  font-size: 1.1rem;
+}
+
+.song-artist {
+  margin: 0 0 12px;
+  color: #6a776f;
+  font-size: 0.9rem;
+}
+
+.song-preview {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0;
+  color: #59675f;
+  font-family: Georgia, serif;
+  line-height: 1.55;
+  white-space: pre-line;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.song-actions {
+  display: flex;
+  align-items: start;
+  gap: 6px;
+}
+
+.button,
+.icon-button {
+  border: 0;
+  border-radius: 10px;
+  font-weight: 700;
+}
+
+.button {
+  padding: 10px 16px;
+}
+
+.button-primary {
+  color: #fff;
+  background: #285943;
+}
+
+.button-primary:hover {
+  background: #1d4835;
+}
+
+.button-secondary {
+  color: #285943;
+  background: #e8eee8;
+}
+
+.button-danger {
+  color: #9b3d36;
+  background: #f9e9e5;
+}
+
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  color: #527064;
+  background: transparent;
+  font-size: 1.4rem;
+}
+
+.icon-button:hover {
+  background: #edf0e9;
+}
+
+.empty-state {
+  padding: 48px 24px;
+  border: 1px dashed #cbd3c7;
+  border-radius: 16px;
+  text-align: center;
+}
+
+.empty-state h3 {
+  margin-bottom: 8px;
+  font-family: Georgia, serif;
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+
+.empty-state p {
+  margin-bottom: 20px;
+  color: #6a776f;
+}
+
+dialog {
+  width: min(620px, calc(100% - 32px));
+  max-height: calc(100vh - 32px);
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  color: inherit;
+  background: #fbfaf6;
+  box-shadow: 0 24px 100px rgb(20 40 25 / 25%);
+}
+
+dialog::backdrop {
+  background: rgb(20 35 25 / 45%);
+  backdrop-filter: blur(4px);
+}
+
+dialog form {
+  display: grid;
+  gap: 18px;
+  padding: 28px;
+}
+
+.dialog-heading {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+dialog label {
+  display: grid;
+  gap: 7px;
+  color: #42544a;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+dialog input,
+dialog textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #d5d9d0;
+  border-radius: 10px;
+  outline: none;
+  color: #17221b;
+  background: #fff;
+  font-weight: 400;
+}
+
+dialog textarea {
+  resize: vertical;
+  line-height: 1.6;
+}
+
+dialog input:focus,
+dialog textarea:focus {
+  border-color: #527064;
+  box-shadow: 0 0 0 3px rgb(82 112 100 / 15%);
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 640px) {
+  .site-header,
+  main {
+    width: min(100% - 28px, 1120px);
+  }
+
+  .site-header {
+    align-items: start;
+  }
+
+  .site-header .button {
+    padding: 9px 12px;
+    font-size: 0.85rem;
+  }
+
+  .hero {
+    padding: 40px 0 48px;
+  }
+
+  .library {
+    padding: 18px;
+    border-radius: 18px;
+  }
+
+  .section-heading,
+  .song-card {
+    align-items: start;
+    grid-template-columns: 1fr;
+  }
+
+  .section-heading {
+    display: grid;
+  }
+
+  .search-field input {
+    width: 100%;
+  }
+
+  .song-actions {
+    justify-content: end;
+  }
+}
