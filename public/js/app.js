@@ -15,19 +15,29 @@ import {
   revealAllWords,
   revealWord,
 } from './practice.js';
+import {
+  filterSongsByPresenter,
+  isSamePresenter,
+  loadPresenter,
+  normalizePresenter,
+  savePresenter,
+} from './presenter.js';
 import { getYouTubeEmbedUrl, getYouTubeVideoId, normalizeYouTubeUrl } from './youtube.js';
 
 const state = {
   songs: loadSongs(localStorage),
+  presenter: loadPresenter(localStorage),
   query: '',
   editingId: null,
   practice: null,
+  gameFilter: false,
 };
 
 const elements = {
   addSong: document.querySelector('#add-song'),
   cancelDialog: document.querySelector('#cancel-dialog'),
   closeDialog: document.querySelector('#close-dialog'),
+  currentPresenter: document.querySelector('#current-presenter'),
   dialog: document.querySelector('#song-dialog'),
   dialogTitle: document.querySelector('#dialog-title'),
   difficulty: document.querySelector('#difficulty'),
@@ -37,6 +47,7 @@ const elements = {
   gamePoints: document.querySelector('#game-points'),
   gamePointsField: document.querySelector('#game-points-field'),
   gamePointsPreview: document.querySelector('#game-points-preview'),
+  libraryTitle: document.querySelector('#library-title'),
   practice: document.querySelector('#practice'),
   practiceEyebrow: document.querySelector('#practice-eyebrow'),
   practiceArtist: document.querySelector('#practice-artist'),
@@ -55,9 +66,12 @@ const elements = {
   songArtist: document.querySelector('#song-artist'),
   songList: document.querySelector('#song-list'),
   songLyrics: document.querySelector('#song-lyrics'),
+  songPresenter: document.querySelector('#song-presenter'),
   songTitle: document.querySelector('#song-title'),
   songYoutube: document.querySelector('#song-youtube'),
 };
+
+elements.currentPresenter.value = state.presenter;
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>'"]/g, (character) => ({
@@ -70,23 +84,30 @@ function escapeHtml(value) {
 }
 
 function songCard(song) {
-  const artist = song.artist ? `<p class="song-artist">${escapeHtml(song.artist)}</p>` : '';
+  const details = [
+    song.artist ? escapeHtml(song.artist) : '',
+    song.presenter ? `Présenté par ${escapeHtml(song.presenter)}` : '',
+  ].filter(Boolean).join(' · ');
+  const detailsHtml = details ? `<p class="song-artist">${details}</p>` : '';
   const songId = escapeHtml(song.id);
   const songTitle = escapeHtml(song.title);
   const youtubeUrl = normalizeYouTubeUrl(song.youtubeUrl);
   const youtubeLink = youtubeUrl
     ? `<a class="song-youtube" href="${escapeHtml(youtubeUrl)}" target="_blank" rel="noopener noreferrer">Écouter sur YouTube</a>`
     : '';
+  const gameButton = isSamePresenter(song.presenter, state.presenter)
+    ? `<button class="button button-secondary" type="button" data-action="game" data-id="${songId}">Jouer</button>`
+    : '';
   return `
     <article class="song-card">
       <div>
         <h3>${songTitle}</h3>
-        ${artist}
+        ${detailsHtml}
         ${youtubeLink}
       </div>
       <div class="song-actions">
         <button class="button button-secondary" type="button" data-action="practice" data-id="${songId}">S’entraîner</button>
-        <button class="button button-secondary" type="button" data-action="game" data-id="${songId}">Jouer</button>
+        ${gameButton}
         <button class="icon-button" type="button" data-action="edit" data-id="${songId}" aria-label="Modifier ${songTitle}">✎</button>
         <button class="icon-button" type="button" data-action="delete" data-id="${songId}" aria-label="Supprimer ${songTitle}">×</button>
       </div>
@@ -96,6 +117,10 @@ function songCard(song) {
 
 function getGamePoints() {
   return Math.max(0, Number(elements.gamePoints.value) || 0);
+}
+
+function getGameSongs() {
+  return filterSongsByPresenter(state.songs, state.presenter);
 }
 
 function updateGamePointsPreview() {
@@ -129,7 +154,7 @@ function renderPractice() {
   }
 
   const song = state.songs.find((item) => item.id === state.practice.songId);
-  if (!song) {
+  if (!song || (isGame && !isSamePresenter(song.presenter, state.presenter))) {
     state.practice = null;
     elements.practice.hidden = true;
     clearPracticeVideo();
@@ -184,16 +209,28 @@ function renderPractice() {
 
 function render() {
   renderPractice();
-  const songs = searchSongs(state.songs, state.query);
+  elements.libraryTitle.textContent = state.gameFilter ? 'Chansons à jouer' : 'Mes chansons';
+  const availableSongs = state.gameFilter ? getGameSongs() : state.songs;
+  const songs = searchSongs(availableSongs, state.query);
   if (songs.length === 0) {
     const message = state.query
       ? 'Aucune chanson ne correspond à ta recherche.'
-      : 'Ta bibliothèque est vide pour le moment.';
+      : state.gameFilter
+        ? state.presenter
+          ? `Aucune chanson pour ${escapeHtml(state.presenter)}.`
+          : 'Indique ton nom de présentateur pour jouer.'
+        : 'Ta bibliothèque est vide pour le moment.';
+    const title = state.query
+      ? 'Aucun résultat'
+      : state.gameFilter
+        ? 'Aucun jeu disponible'
+        : 'Commence ta collection';
+    const showAdd = !state.query && (!state.gameFilter || state.songs.length === 0);
     elements.songList.innerHTML = `
       <div class="empty-state">
-        <h3>${state.query ? 'Aucun résultat' : 'Commence ta collection'}</h3>
+        <h3>${title}</h3>
         <p>${message}</p>
-        ${state.query ? '' : '<button class="button button-primary" type="button" data-action="add">Ajouter ma première chanson</button>'}
+        ${showAdd ? '<button class="button button-primary" type="button" data-action="add">Ajouter ma première chanson</button>' : ''}
       </div>
     `;
     return;
@@ -204,6 +241,7 @@ function render() {
 
 function persist() {
   state.practice = null;
+  state.gameFilter = false;
   saveSongs(localStorage, state.songs);
   render();
 }
@@ -214,6 +252,7 @@ function openDialog(song = null) {
   elements.form.reset();
   elements.songTitle.value = song?.title ?? '';
   elements.songArtist.value = song?.artist ?? '';
+  elements.songPresenter.value = song ? song.presenter ?? '' : state.presenter;
   elements.songLyrics.value = song?.lyrics ?? '';
   elements.songYoutube.value = song?.youtubeUrl ?? '';
   elements.songYoutube.setCustomValidity('');
@@ -232,6 +271,17 @@ function startPractice(songId, mode = 'practice') {
     return;
   }
 
+  if (mode === 'game' && !isSamePresenter(song.presenter, state.presenter)) {
+    state.gameFilter = true;
+    state.practice = null;
+    render();
+    elements.currentPresenter.setCustomValidity('Cette chanson ne correspond pas à ton présentateur.');
+    elements.currentPresenter.reportValidity();
+    return;
+  }
+
+  state.gameFilter = mode === 'game';
+  elements.currentPresenter.setCustomValidity('');
   const points = getGamePoints();
   state.practice = {
     songId,
@@ -244,7 +294,7 @@ function startPractice(songId, mode = 'practice') {
   if (mode === 'game') {
     elements.gamePoints.value = String(points);
   }
-  renderPractice();
+  render();
   elements.practiceLyrics.scrollTop = 0;
   elements.practice.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
@@ -254,6 +304,18 @@ elements.closeDialog.addEventListener('click', closeDialog);
 elements.cancelDialog.addEventListener('click', closeDialog);
 elements.search.addEventListener('input', (event) => {
   state.query = event.target.value;
+  render();
+});
+elements.currentPresenter.addEventListener('input', (event) => {
+  elements.currentPresenter.setCustomValidity('');
+  state.presenter = normalizePresenter(event.target.value);
+  savePresenter(localStorage, state.presenter);
+  if (state.practice?.mode === 'game') {
+    const song = state.songs.find((item) => item.id === state.practice.songId);
+    if (!song || !isSamePresenter(song.presenter, state.presenter)) {
+      state.practice = null;
+    }
+  }
   render();
 });
 elements.songYoutube.addEventListener('input', () => elements.songYoutube.setCustomValidity(''));
@@ -269,7 +331,20 @@ elements.startGame.addEventListener('click', () => {
     openDialog();
     return;
   }
-  startPractice(state.songs[0].id, 'game');
+
+  state.gameFilter = true;
+  const gameSongs = getGameSongs();
+  if (gameSongs.length === 0) {
+    render();
+    const message = state.presenter
+      ? `Aucune chanson pour ${state.presenter}.`
+      : 'Indique ton nom de présentateur pour jouer.';
+    elements.currentPresenter.setCustomValidity(message);
+    elements.currentPresenter.reportValidity();
+    elements.currentPresenter.focus();
+    return;
+  }
+  startPractice(gameSongs[0].id, 'game');
 });
 elements.practiceMode.addEventListener('click', () => {
   if (state.practice) {
@@ -289,7 +364,8 @@ elements.gamePoints.addEventListener('change', () => {
 });
 elements.closePractice.addEventListener('click', () => {
   state.practice = null;
-  renderPractice();
+  state.gameFilter = false;
+  render();
 });
 elements.remask.addEventListener('click', () => {
   if (state.practice) {
@@ -360,6 +436,7 @@ elements.form.addEventListener('submit', (event) => {
   const values = {
     title: elements.songTitle.value,
     artist: elements.songArtist.value,
+    presenter: elements.songPresenter.value,
     lyrics: elements.songLyrics.value,
     youtubeUrl,
   };

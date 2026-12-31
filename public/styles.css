@@ -135,7 +135,23 @@ h2 {
   margin-bottom: 16px;
 }
 
-.search-field input {
+.library-tools {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.presenter-field {
+  display: grid;
+  gap: 4px;
+  color: #627268;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.search-field input,
+.presenter-field input {
   width: 220px;
   padding: 8px 10px;
   border: 1px solid #d9dfd9;
@@ -144,7 +160,12 @@ h2 {
   background: #fff;
 }
 
-.search-field input:focus {
+.presenter-field input {
+  width: 190px;
+}
+
+.search-field input:focus,
+.presenter-field input:focus {
   border-color: #627d6c;
   box-shadow: 0 0 0 3px rgb(98 125 108 / 12%);
 }
@@ -535,6 +556,13 @@ dialog textarea:focus {
     gap: 12px;
   }
 
+  .library-tools {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .presenter-field,
+  .presenter-field input,
   .search-field,
   .search-field input {
     width: 100%;

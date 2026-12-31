@@ -30,6 +30,7 @@ test('crée une chanson normalisée', () => {
     artist: 'Adele',
     lyrics: 'First line\nSecond line',
     youtubeUrl: '',
+    presenter: '',
     createdAt: '2026-01-01T00:00:00.000Z',
     updatedAt: '2026-01-01T00:00:00.000Z',
   });
@@ -66,6 +67,14 @@ test('enregistre et normalise le lien YouTube', () => {
 
   assert.equal(song.youtubeUrl, 'https://www.youtube.com/watch?v=dQw4w9WgXcQ');
   assert.equal(updated.youtubeUrl, 'https://youtu.be/dQw4w9WgXcQ');
+});
+
+test('enregistre et normalise le présentateur', () => {
+  const song = createSong({ id: 'song-1', title: 'Hello', presenter: '  Zoé   Martin ' });
+  const updated = updateSong(song, { title: 'Hello again', presenter: 'Alice' });
+
+  assert.equal(song.presenter, 'Zoé Martin');
+  assert.equal(updated.presenter, 'Alice');
 });
 
 test('recherche dans le titre, l’artiste et les paroles', () => {

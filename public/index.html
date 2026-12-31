@@ -33,10 +33,16 @@
           <div>
             <h2 id="library-title">Mes chansons</h2>
           </div>
-          <label class="search-field">
-            <span class="sr-only">Rechercher une chanson</span>
-            <input id="search" type="search" placeholder="Rechercher..." />
-          </label>
+          <div class="library-tools">
+            <label class="presenter-field">
+              <span>Toi</span>
+              <input id="current-presenter" type="text" placeholder="Ton nom de présentateur" autocomplete="name" />
+            </label>
+            <label class="search-field">
+              <span class="sr-only">Rechercher une chanson</span>
+              <input id="search" type="search" placeholder="Rechercher..." />
+            </label>
+          </div>
         </div>
         <div id="song-list" class="song-list"></div>
       </section>
@@ -100,6 +106,10 @@
         <label>
           Artiste
           <input id="song-artist" name="artist" autocomplete="off" />
+        </label>
+        <label>
+          Présentateur (optionnel)
+          <input id="song-presenter" name="presenter" autocomplete="off" />
         </label>
         <label>
           Lien YouTube (optionnel)

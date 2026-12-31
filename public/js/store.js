@@ -1,3 +1,4 @@
+import { normalizePresenter } from './presenter.js';
 import { normalizeYouTubeUrl } from './youtube.js';
 
 export const STORAGE_KEY = 'paroles.songs.v1';
@@ -6,7 +7,7 @@ export function normalizeLyrics(lyrics) {
   return lyrics.replace(/\r\n/g, '\n').trim();
 }
 
-export function createSong({ id, title, artist = '', lyrics = '', youtubeUrl = '' }, now = new Date()) {
+export function createSong({ id, title, artist = '', lyrics = '', youtubeUrl = '', presenter = '' }, now = new Date()) {
   const timestamp = now.toISOString();
   return {
     id: id ?? crypto.randomUUID(),
@@ -14,18 +15,20 @@ export function createSong({ id, title, artist = '', lyrics = '', youtubeUrl = '
     artist: artist.trim(),
     lyrics: normalizeLyrics(lyrics),
     youtubeUrl: normalizeYouTubeUrl(youtubeUrl),
+    presenter: normalizePresenter(presenter),
     createdAt: timestamp,
     updatedAt: timestamp,
   };
 }
 
-export function updateSong(song, { title, artist = '', lyrics = '', youtubeUrl = song.youtubeUrl ?? '' }, now = new Date()) {
+export function updateSong(song, { title, artist = '', lyrics = '', youtubeUrl = song.youtubeUrl ?? '', presenter = song.presenter ?? '' }, now = new Date()) {
   return {
     ...song,
     title: title.trim(),
     artist: artist.trim(),
     lyrics: normalizeLyrics(lyrics),
     youtubeUrl: normalizeYouTubeUrl(youtubeUrl),
+    presenter: normalizePresenter(presenter),
     updatedAt: now.toISOString(),
   };
 }
@@ -41,7 +44,7 @@ export function searchSongs(songs, query) {
   }
 
   return songs.filter((song) =>
-    [song.title, song.artist, song.lyrics].some((value) =>
+    [song.title, song.artist, song.lyrics, song.presenter ?? ''].some((value) =>
       value.toLocaleLowerCase().includes(normalizedQuery),
     ),
   );
@@ -57,7 +60,11 @@ export function loadSongs(storage) {
     return Array.isArray(songs)
       ? songs
         .filter((song) => song && typeof song === 'object')
-        .map((song) => ({ ...song, youtubeUrl: normalizeYouTubeUrl(song.youtubeUrl) }))
+        .map((song) => ({
+          ...song,
+          youtubeUrl: normalizeYouTubeUrl(song.youtubeUrl),
+          presenter: normalizePresenter(song.presenter),
+        }))
       : [];
   } catch {
     return [];
