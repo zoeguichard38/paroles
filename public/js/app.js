@@ -83,7 +83,6 @@ function songCard(song) {
         <h3>${songTitle}</h3>
         ${artist}
         ${youtubeLink}
-        <p class="song-preview">${escapeHtml(song.lyrics)}</p>
       </div>
       <div class="song-actions">
         <button class="button button-secondary" type="button" data-action="practice" data-id="${songId}">S’entraîner</button>
@@ -121,6 +120,8 @@ function clearPracticeVideo() {
 }
 
 function renderPractice() {
+  const isGame = state.practice?.mode === 'game';
+  elements.practice.classList.toggle('is-game', isGame);
   if (!state.practice) {
     elements.practice.hidden = true;
     clearPracticeVideo();
@@ -137,7 +138,6 @@ function renderPractice() {
 
   const progress = getPracticeProgress(state.practice.tokens);
   const embedUrl = getYouTubeEmbedUrl(song.youtubeUrl);
-  const isGame = state.practice.mode === 'game';
   elements.practice.hidden = false;
   elements.practiceEyebrow.textContent = isGame ? 'Mode jeu' : 'Mode entraînement';
   elements.practiceMode.setAttribute('aria-pressed', String(!isGame));
@@ -157,6 +157,7 @@ function renderPractice() {
   } else {
     clearPracticeVideo();
   }
+  const lyricsScrollTop = elements.practiceLyrics.scrollTop;
   elements.practiceLyrics.innerHTML = state.practice.tokens.map((token, index) => {
     if (token.type === 'text') {
       return escapeHtml(token.value);
@@ -167,6 +168,7 @@ function renderPractice() {
     }
     return `<span class="${token.hidden ? 'revealed-word' : ''}">${escapeHtml(token.value)}</span>`;
   }).join('');
+  elements.practiceLyrics.scrollTop = lyricsScrollTop;
   elements.practiceProgress.textContent = progress.total === 0
     ? ''
     : `${progress.revealed} / ${progress.total} mots révélés${isGame ? ` · ${state.practice.points} points` : ''}`;
@@ -175,7 +177,7 @@ function renderPractice() {
     : progress.remaining === 0
       ? 'Bravo, toutes les paroles sont révélées !'
       : isGame
-        ? 'Clique sur les mots masqués. Modifie les points puis Rejoue pour changer la difficulté.'
+        ? 'Clique sur les mots masqués. Change les points puis Rejoue.'
         : 'Clique sur un mot masqué pour le révéler.';
   elements.revealAll.disabled = progress.remaining === 0;
 }
@@ -243,6 +245,7 @@ function startPractice(songId, mode = 'practice') {
     elements.gamePoints.value = String(points);
   }
   renderPractice();
+  elements.practiceLyrics.scrollTop = 0;
   elements.practice.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
