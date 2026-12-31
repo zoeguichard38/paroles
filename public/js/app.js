@@ -10,6 +10,7 @@ import {
   updateSong,
 } from './store.js';
 import {
+  countWordLetters,
   createGame,
   createPractice,
   getPracticeProgress,
@@ -272,7 +273,7 @@ function renderPractice() {
       return escapeHtml(token.value);
     }
     if (token.hidden && !token.revealed) {
-      const blanks = '_'.repeat(Math.max(3, token.value.length));
+      const blanks = '-'.repeat(countWordLetters(token.value));
       return `<button class="lyric-blank" type="button" data-token-index="${index}" aria-label="Révéler le mot masqué">${blanks}</button>`;
     }
     return `<span class="${token.hidden ? 'revealed-word' : ''}">${escapeHtml(token.value)}</span>`;

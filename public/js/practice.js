@@ -46,6 +46,10 @@ export function countWords(lyrics) {
   return tokenizeLyrics(lyrics).filter((token) => token.type === 'word').length;
 }
 
+export function countWordLetters(value) {
+  return (String(value).match(/[\p{L}\p{N}]/gu) ?? []).length;
+}
+
 export function getMissingWordCount(points, totalWords) {
   const numericPoints = Number(points);
   const normalizedPoints = Number.isFinite(numericPoints) ? Math.max(0, numericPoints) : 0;

@@ -13,6 +13,7 @@ Une petite application web pour gérer tes chansons et leurs paroles.
 - Passer les modes entraînement et jeu en plein écran pour les utiliser sur une télé
 - Choisir les points de chaque chanson dans l’éditeur parmi 10, 20, 30, 40 ou 50 : ils sont utilisés par le mode jeu, sans être modifiables pendant la partie (10 points = 2 mots, 50 points = 10 mots)
 - Sélectionner les mots à masquer directement dans l’éditeur de paroles ; sans sélection, le calcul par points est conservé
+- Afficher un tiret par lettre masquée dans les paroles
 - Révéler les mots un par un ou toutes les paroles d’un coup
 - Sauvegarder la bibliothèque dans le stockage local du navigateur
 

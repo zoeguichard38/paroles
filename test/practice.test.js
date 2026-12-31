@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  countWordLetters,
   countWords,
   createGame,
   createPractice,
@@ -20,6 +21,13 @@ test('tokenise les paroles sans perdre le texte', () => {
     tokens.filter((token) => token.type === 'word').map((token) => token.value),
     ['Hello', 'world'],
   );
+});
+
+test('compte les lettres pour dimensionner les tirets masqués', () => {
+  assert.equal(countWordLetters('a'), 1);
+  assert.equal(countWordLetters('Hello'), 5);
+  assert.equal(countWordLetters('l’amour'), 6);
+  assert.equal(countWordLetters('abc-123'), 6);
 });
 
 test('masque le nombre de mots demandé', () => {
