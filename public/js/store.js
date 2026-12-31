@@ -1,27 +1,31 @@
+import { normalizeYouTubeUrl } from './youtube.js';
+
 export const STORAGE_KEY = 'paroles.songs.v1';
 
 export function normalizeLyrics(lyrics) {
   return lyrics.replace(/\r\n/g, '\n').trim();
 }
 
-export function createSong({ id, title, artist = '', lyrics = '' }, now = new Date()) {
+export function createSong({ id, title, artist = '', lyrics = '', youtubeUrl = '' }, now = new Date()) {
   const timestamp = now.toISOString();
   return {
     id: id ?? crypto.randomUUID(),
     title: title.trim(),
     artist: artist.trim(),
     lyrics: normalizeLyrics(lyrics),
+    youtubeUrl: normalizeYouTubeUrl(youtubeUrl),
     createdAt: timestamp,
     updatedAt: timestamp,
   };
 }
 
-export function updateSong(song, { title, artist = '', lyrics = '' }, now = new Date()) {
+export function updateSong(song, { title, artist = '', lyrics = '', youtubeUrl = song.youtubeUrl ?? '' }, now = new Date()) {
   return {
     ...song,
     title: title.trim(),
     artist: artist.trim(),
     lyrics: normalizeLyrics(lyrics),
+    youtubeUrl: normalizeYouTubeUrl(youtubeUrl),
     updatedAt: now.toISOString(),
   };
 }
@@ -50,7 +54,11 @@ export function loadSongs(storage) {
       return [];
     }
     const songs = JSON.parse(storedValue);
-    return Array.isArray(songs) ? songs : [];
+    return Array.isArray(songs)
+      ? songs
+        .filter((song) => song && typeof song === 'object')
+        .map((song) => ({ ...song, youtubeUrl: normalizeYouTubeUrl(song.youtubeUrl) }))
+      : [];
   } catch {
     return [];
   }

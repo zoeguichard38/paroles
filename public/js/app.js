@@ -12,6 +12,7 @@ import {
   revealAllWords,
   revealWord,
 } from './practice.js';
+import { getYouTubeEmbedUrl, normalizeYouTubeUrl } from './youtube.js';
 
 const state = {
   songs: loadSongs(localStorage),
@@ -34,6 +35,7 @@ const elements = {
   practiceMessage: document.querySelector('#practice-message'),
   practiceProgress: document.querySelector('#practice-progress'),
   practiceTitle: document.querySelector('#practice-title'),
+  practiceVideo: document.querySelector('#practice-video'),
   remask: document.querySelector('#remask'),
   revealAll: document.querySelector('#reveal-all'),
   closePractice: document.querySelector('#close-practice'),
@@ -43,6 +45,7 @@ const elements = {
   songList: document.querySelector('#song-list'),
   songLyrics: document.querySelector('#song-lyrics'),
   songTitle: document.querySelector('#song-title'),
+  songYoutube: document.querySelector('#song-youtube'),
 };
 
 function escapeHtml(value) {
@@ -59,11 +62,16 @@ function songCard(song) {
   const artist = song.artist ? `<p class="song-artist">${escapeHtml(song.artist)}</p>` : '';
   const songId = escapeHtml(song.id);
   const songTitle = escapeHtml(song.title);
+  const youtubeUrl = normalizeYouTubeUrl(song.youtubeUrl);
+  const youtubeLink = youtubeUrl
+    ? `<a class="song-youtube" href="${escapeHtml(youtubeUrl)}" target="_blank" rel="noopener noreferrer">Écouter sur YouTube</a>`
+    : '';
   return `
     <article class="song-card">
       <div>
         <h3>${songTitle}</h3>
         ${artist}
+        ${youtubeLink}
         <p class="song-preview">${escapeHtml(song.lyrics)}</p>
       </div>
       <div class="song-actions">
@@ -75,9 +83,16 @@ function songCard(song) {
   `;
 }
 
+function clearPracticeVideo() {
+  elements.practiceVideo.hidden = true;
+  elements.practiceVideo.innerHTML = '';
+  delete elements.practiceVideo.dataset.embedUrl;
+}
+
 function renderPractice() {
   if (!state.practice) {
     elements.practice.hidden = true;
+    clearPracticeVideo();
     return;
   }
 
@@ -85,13 +100,24 @@ function renderPractice() {
   if (!song) {
     state.practice = null;
     elements.practice.hidden = true;
+    clearPracticeVideo();
     return;
   }
 
   const progress = getPracticeProgress(state.practice.tokens);
+  const embedUrl = getYouTubeEmbedUrl(song.youtubeUrl);
   elements.practice.hidden = false;
   elements.practiceTitle.textContent = song.title;
   elements.practiceArtist.textContent = song.artist ? `— ${song.artist}` : '';
+  if (embedUrl) {
+    if (elements.practiceVideo.dataset.embedUrl !== embedUrl) {
+      elements.practiceVideo.dataset.embedUrl = embedUrl;
+      elements.practiceVideo.innerHTML = `<iframe src="${escapeHtml(embedUrl)}" title="YouTube — ${escapeHtml(song.title)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+    }
+    elements.practiceVideo.hidden = false;
+  } else {
+    clearPracticeVideo();
+  }
   elements.practiceLyrics.innerHTML = state.practice.tokens.map((token, index) => {
     if (token.type === 'text') {
       return escapeHtml(token.value);
@@ -146,6 +172,8 @@ function openDialog(song = null) {
   elements.songTitle.value = song?.title ?? '';
   elements.songArtist.value = song?.artist ?? '';
   elements.songLyrics.value = song?.lyrics ?? '';
+  elements.songYoutube.value = song?.youtubeUrl ?? '';
+  elements.songYoutube.setCustomValidity('');
   elements.dialog.showModal();
   elements.songTitle.focus();
 }
@@ -176,6 +204,7 @@ elements.search.addEventListener('input', (event) => {
   state.query = event.target.value;
   render();
 });
+elements.songYoutube.addEventListener('input', () => elements.songYoutube.setCustomValidity(''));
 elements.startPractice.addEventListener('click', () => {
   if (state.songs.length === 0) {
     openDialog();
@@ -244,10 +273,20 @@ elements.songList.addEventListener('click', (event) => {
 
 elements.form.addEventListener('submit', (event) => {
   event.preventDefault();
+  const rawYoutubeUrl = elements.songYoutube.value;
+  const youtubeUrl = normalizeYouTubeUrl(rawYoutubeUrl);
+  if (rawYoutubeUrl.trim() && (!youtubeUrl || !getYouTubeVideoId(youtubeUrl))) {
+    elements.songYoutube.setCustomValidity('Ajoute un lien de vidéo YouTube valide.');
+    elements.songYoutube.reportValidity();
+    return;
+  }
+  elements.songYoutube.setCustomValidity('');
+
   const values = {
     title: elements.songTitle.value,
     artist: elements.songArtist.value,
     lyrics: elements.songLyrics.value,
+    youtubeUrl,
   };
 
   if (state.editingId) {

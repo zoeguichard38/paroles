@@ -64,6 +64,7 @@
             <button class="button button-secondary" id="reveal-all" type="button">Tout révéler</button>
           </div>
         </div>
+        <div class="practice-video" id="practice-video" hidden></div>
         <div class="practice-lyrics" id="practice-lyrics"></div>
         <div class="practice-footer">
           <p id="practice-message"></p>
@@ -88,6 +89,10 @@
         <label>
           Artiste
           <input id="song-artist" name="artist" autocomplete="off" />
+        </label>
+        <label>
+          Lien YouTube (optionnel)
+          <input id="song-youtube" name="youtubeUrl" type="url" placeholder="https://www.youtube.com/watch?v=..." />
         </label>
         <label>
           Paroles
