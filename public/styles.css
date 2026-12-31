@@ -815,6 +815,10 @@ dialog select:focus {
   text-decoration: line-through;
 }
 
+.lyric-protected {
+  color: #526581;
+}
+
 .text-button {
   padding: 0;
   border: 0;

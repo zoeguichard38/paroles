@@ -87,3 +87,32 @@ test('gère des paroles sans mots', () => {
   const tokens = createPractice('...\n---', 0.5, () => 0);
   assert.deepEqual(getPracticeProgress(tokens), { total: 0, revealed: 0, remaining: 0 });
 });
+
+test('laisse les passages entre crochets et parenthèses visibles', () => {
+  const lyrics = '[Intro] One (chœur) two';
+  const tokens = tokenizeLyrics(lyrics);
+
+  assert.equal(tokens.map((token) => token.value).join(''), lyrics);
+  assert.equal(countWords(lyrics), 2);
+  assert.equal(tokens.find((token) => token.value === 'Intro').maskable, false);
+  assert.equal(tokens.find((token) => token.value === 'chœur').maskable, false);
+
+  const gameTokens = createGame(lyrics, 50, () => 0);
+  assert.deepEqual(
+    gameTokens.filter((token) => token.hidden).map((token) => token.value),
+    ['One', 'two'],
+  );
+});
+
+test('ignore les sélections manuelles dans les passages protégés', () => {
+  const lyrics = '[Intro] One';
+  const tokens = tokenizeLyrics(lyrics);
+  const introIndex = tokens.findIndex((token) => token.value === 'Intro');
+  const oneIndex = tokens.findIndex((token) => token.value === 'One');
+  const gameTokens = createGame(lyrics, 50, () => 0, [introIndex, oneIndex]);
+
+  assert.deepEqual(
+    gameTokens.filter((token) => token.hidden).map((token) => token.value),
+    ['One'],
+  );
+});

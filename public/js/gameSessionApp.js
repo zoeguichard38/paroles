@@ -235,11 +235,11 @@ function renderLyrics() {
     if (token.type === 'text') {
       return escapeHtml(token.value);
     }
-    if (token.hidden && !token.revealed) {
+    if (token.hidden && !token.revealed && token.maskable !== false) {
       const blanks = '-'.repeat(countWordLetters(token.value));
       return `<button class="lyric-blank" type="button" data-token-index="${index}" aria-label="Révéler le mot masqué">${blanks}</button>`;
     }
-    return `<span class="${token.hidden ? 'revealed-word' : ''}">${escapeHtml(token.value)}</span>`;
+    return `<span class="${token.hidden && token.maskable !== false ? 'revealed-word' : ''}">${escapeHtml(token.value)}</span>`;
   }).join('');
   elements.lyrics.scrollTop = scrollTop;
 
