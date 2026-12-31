@@ -9,6 +9,7 @@ Une petite application web pour gérer tes chansons et leurs paroles.
 - Associer un présentateur à chaque chanson, filtrer la bibliothèque par présentateur et trier par titre ou artiste
 - Filtrer le mode jeu sur le présentateur courant
 - Rechercher dans les titres, les artistes, les présentateurs et les paroles
+- Paginer la bibliothèque à 10 chansons par page lorsque la liste est plus longue
 - S’entraîner avec des mots masqués à différents niveaux de difficulté et naviguer entre toutes les chansons avec Précédent/Suivant
 - Passer les modes entraînement et jeu en plein écran pour les utiliser sur une télé
 - Choisir les points de chaque chanson dans l’éditeur parmi 10, 20, 30, 40 ou 50 : ils sont utilisés par le mode jeu, sans être modifiables pendant la partie (10 points = 2 mots, 50 points = 10 mots)

@@ -400,6 +400,32 @@ h2 {
   color: #64748b;
 }
 
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.pagination .button {
+  padding: 7px 12px;
+  font-size: 0.8rem;
+}
+
+.pagination .button:disabled {
+  cursor: default;
+  opacity: 0.4;
+  transform: none;
+}
+
+.page-position {
+  margin: 0;
+  color: #526581;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
 .practice {
   margin-top: 28px;
   padding: 20px;
@@ -897,15 +923,18 @@ dialog select:focus {
     max-height: 50vh;
   }
 
-  .practice-navigation {
+  .practice-navigation,
+  .pagination {
     gap: 8px;
   }
 
-  .practice-navigation .button {
+  .practice-navigation .button,
+  .pagination .button {
     flex: 1;
   }
 
-  .practice-position {
+  .practice-position,
+  .page-position {
     order: 3;
     flex-basis: 100%;
     text-align: center;

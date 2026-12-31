@@ -19,6 +19,7 @@ import {
   tokenizeLyrics,
 } from './practice.js';
 import { createLibraryExport, parseLibraryImport } from './library.js';
+import { paginateItems } from './pagination.js';
 import { getAdjacentSongIndex } from './navigation.js';
 import { sortSongs } from './sort.js';
 import {
@@ -35,6 +36,8 @@ const state = {
   presenter: loadPresenter(localStorage),
   presenterFilter: 'all',
   sortBy: 'title',
+  page: 1,
+  totalPages: 1,
   query: '',
   editingId: null,
   dialogMissingWordIndexes: null,
@@ -61,7 +64,11 @@ const elements = {
   gamePointsPreview: document.querySelector('#game-points-preview'),
   libraryTitle: document.querySelector('#library-title'),
   nextSong: document.querySelector('#next-song'),
+  nextPage: document.querySelector('#next-page'),
+  previousPage: document.querySelector('#previous-page'),
   previousSong: document.querySelector('#previous-song'),
+  pagination: document.querySelector('#pagination'),
+  pagePosition: document.querySelector('#page-position'),
   practiceNavigation: document.querySelector('#practice-navigation'),
   practicePosition: document.querySelector('#practice-position'),
   presenterFilter: document.querySelector('#presenter-filter'),
@@ -297,6 +304,17 @@ function renderPractice() {
   elements.revealAll.disabled = progress.remaining === 0;
 }
 
+function renderPagination(totalPages) {
+  elements.pagination.hidden = totalPages <= 1;
+  if (totalPages <= 1) {
+    return;
+  }
+
+  elements.previousPage.disabled = state.page === 1;
+  elements.nextPage.disabled = state.page === totalPages;
+  elements.pagePosition.textContent = `Page ${state.page} / ${totalPages}`;
+}
+
 function render() {
   renderPractice();
   renderPresenterFilter();
@@ -307,6 +325,10 @@ function render() {
     availableSongs = filterSongsByPresenter(availableSongs, state.presenterFilter);
   }
   const songs = searchSongs(availableSongs, state.query);
+  const pagination = paginateItems(songs, state.page);
+  state.page = pagination.page;
+  state.totalPages = pagination.totalPages;
+  renderPagination(pagination.totalPages);
   if (songs.length === 0) {
     let message = 'Ta bibliothèque est vide pour le moment.';
     let title = 'Commence ta collection';
@@ -333,12 +355,13 @@ function render() {
     return;
   }
 
-  elements.songList.innerHTML = songs.map(songCard).join('');
+  elements.songList.innerHTML = pagination.items.map(songCard).join('');
 }
 
 function persist() {
   state.practice = null;
   state.gameFilter = false;
+  state.page = 1;
   exitFullscreen();
   saveSongs(localStorage, state.songs);
   render();
@@ -382,7 +405,11 @@ function startPractice(songId, mode = 'practice') {
     return;
   }
 
-  state.gameFilter = mode === 'game';
+  const nextGameFilter = mode === 'game';
+  if (state.gameFilter !== nextGameFilter) {
+    state.page = 1;
+  }
+  state.gameFilter = nextGameFilter;
   elements.currentPresenter.setCustomValidity('');
   const points = normalizePoints(song.points);
   state.practice = {
@@ -420,6 +447,7 @@ function exitFullscreen() {
 function closePracticeMode() {
   state.practice = null;
   state.gameFilter = false;
+  state.page = 1;
   exitFullscreen();
   render();
 }
@@ -464,6 +492,7 @@ async function importLibraryData(file) {
   state.presenter = imported.presenter;
   state.presenterFilter = 'all';
   state.query = '';
+  state.page = 1;
   state.practice = null;
   state.gameFilter = false;
   state.dialogMissingWordIndexes = null;
@@ -502,19 +531,23 @@ elements.closeDialog.addEventListener('click', closeDialog);
 elements.cancelDialog.addEventListener('click', closeDialog);
 elements.search.addEventListener('input', (event) => {
   state.query = event.target.value;
+  state.page = 1;
   render();
 });
 elements.presenterFilter.addEventListener('change', (event) => {
   state.presenterFilter = event.target.value;
+  state.page = 1;
   render();
 });
 elements.sortSongs.addEventListener('change', (event) => {
   state.sortBy = event.target.value;
+  state.page = 1;
   render();
 });
 elements.currentPresenter.addEventListener('input', (event) => {
   elements.currentPresenter.setCustomValidity('');
   state.presenter = normalizePresenter(event.target.value);
+  state.page = 1;
   savePresenter(localStorage, state.presenter);
   if (state.practice?.mode === 'game') {
     const song = state.songs.find((item) => item.id === state.practice.songId);
@@ -563,6 +596,18 @@ elements.startPractice.addEventListener('click', () => {
     return;
   }
   startPractice(orderedSongs[0].id);
+});
+elements.previousPage.addEventListener('click', () => {
+  if (state.page > 1) {
+    state.page -= 1;
+    render();
+  }
+});
+elements.nextPage.addEventListener('click', () => {
+  if (state.page < state.totalPages) {
+    state.page += 1;
+    render();
+  }
 });
 elements.previousSong.addEventListener('click', () => navigatePractice(-1));
 elements.nextSong.addEventListener('click', () => navigatePractice(1));
