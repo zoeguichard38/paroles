@@ -558,6 +558,61 @@ h2 {
   font-weight: 700;
 }
 
+.practice-heading-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+body.mode-active {
+  overflow: hidden;
+}
+
+body.mode-active .site-header,
+body.mode-active .hero,
+body.mode-active .library {
+  display: none;
+}
+
+body.mode-active main {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+body.mode-active .practice {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0;
+  overflow-y: auto;
+  border: 0;
+  border-radius: 0;
+}
+
+body.mode-active .practice > *,
+.practice:fullscreen > * {
+  width: min(1200px, 100%);
+  margin-right: auto;
+  margin-left: auto;
+}
+
+body.mode-active .practice-lyrics {
+  font-size: clamp(1.25rem, 2.5vw, 2rem);
+}
+
+.practice:fullscreen {
+  width: 100vw;
+  height: 100vh;
+  margin: 0;
+  overflow-y: auto;
+  border-radius: 0;
+}
+
 dialog {
   width: min(560px, calc(100% - 32px));
   max-height: calc(100vh - 32px);

@@ -65,6 +65,7 @@ const elements = {
   practiceProgress: document.querySelector('#practice-progress'),
   practiceTitle: document.querySelector('#practice-title'),
   practiceVideo: document.querySelector('#practice-video'),
+  toggleFullscreen: document.querySelector('#toggle-fullscreen'),
   practiceMode: document.querySelector('#practice-mode'),
   remask: document.querySelector('#remask'),
   revealAll: document.querySelector('#reveal-all'),
@@ -188,8 +189,10 @@ function clearPracticeVideo() {
 
 function renderPractice() {
   const isGame = state.practice?.mode === 'game';
+  document.body.classList.toggle('mode-active', Boolean(state.practice));
   elements.practice.classList.toggle('is-game', isGame);
   if (!state.practice) {
+    exitFullscreen();
     elements.practice.hidden = true;
     clearPracticeVideo();
     return;
@@ -198,6 +201,8 @@ function renderPractice() {
   const song = state.songs.find((item) => item.id === state.practice.songId);
   if (!song || (isGame && !isSamePresenter(song.presenter, state.presenter))) {
     state.practice = null;
+    document.body.classList.remove('mode-active');
+    exitFullscreen();
     elements.practice.hidden = true;
     clearPracticeVideo();
     return;
@@ -292,6 +297,7 @@ function render() {
 function persist() {
   state.practice = null;
   state.gameFilter = false;
+  exitFullscreen();
   saveSongs(localStorage, state.songs);
   render();
 }
@@ -362,6 +368,28 @@ function navigatePractice(offset) {
     return;
   }
   startPractice(state.songs[nextIndex].id, 'practice');
+}
+
+function exitFullscreen() {
+  if (document.fullscreenElement) {
+    document.exitFullscreen().catch(() => {});
+  }
+}
+
+function closePracticeMode() {
+  state.practice = null;
+  state.gameFilter = false;
+  exitFullscreen();
+  render();
+}
+
+function updateFullscreenButton() {
+  const isFullscreen = Boolean(document.fullscreenElement);
+  elements.toggleFullscreen.textContent = isFullscreen ? 'Quitter le plein écran' : 'Plein écran';
+  elements.toggleFullscreen.setAttribute(
+    'aria-label',
+    isFullscreen ? 'Quitter le plein écran' : 'Passer en plein écran',
+  );
 }
 
 elements.addSong.addEventListener('click', () => openDialog());
@@ -460,11 +488,19 @@ elements.gamePoints.addEventListener('change', () => {
     startPractice(state.practice.songId, 'game');
   }
 });
-elements.closePractice.addEventListener('click', () => {
-  state.practice = null;
-  state.gameFilter = false;
-  render();
+elements.closePractice.addEventListener('click', closePracticeMode);
+elements.toggleFullscreen.addEventListener('click', async () => {
+  try {
+    if (document.fullscreenElement) {
+      await document.exitFullscreen();
+    } else if (typeof elements.practice.requestFullscreen === 'function') {
+      await elements.practice.requestFullscreen();
+    }
+  } catch {
+    elements.toggleFullscreen.textContent = 'Plein écran indisponible';
+  }
 });
+document.addEventListener('fullscreenchange', updateFullscreenButton);
 elements.remask.addEventListener('click', () => {
   if (state.practice) {
     startPractice(state.practice.songId, state.practice.mode);
@@ -552,4 +588,8 @@ elements.form.addEventListener('submit', (event) => {
   closeDialog();
 });
 
+if (typeof elements.practice.requestFullscreen !== 'function') {
+  elements.toggleFullscreen.hidden = true;
+}
+updateFullscreenButton();
 render();
