@@ -441,6 +441,47 @@ h2 {
   background: linear-gradient(135deg, #eff6ff, #dbeafe);
 }
 
+.practice.is-validating::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  background: rgb(0 80 255);
+  opacity: 0.28;
+  animation: validation-sequence 5s linear forwards;
+}
+
+.practice.is-validating > * {
+  z-index: 31;
+}
+
+.practice.is-validating > :not(.practice-header):not(.practice-footer) {
+  position: relative;
+}
+
+.practice.is-validating .practice-header,
+.practice.is-validating .practice-footer {
+  background: rgb(239 246 255 / 78%);
+}
+
+.practice.validation-correct {
+  --validation-result-color: rgb(0 180 80);
+}
+
+.practice.validation-wrong {
+  --validation-result-color: rgb(255 60 60);
+}
+
+@keyframes validation-sequence {
+  0%, 39.99% {
+    background: rgb(0 80 255);
+  }
+  40%, 100% {
+    background: var(--validation-result-color);
+  }
+}
+
 .practice .section-heading {
   margin-bottom: 14px;
 }
@@ -449,13 +490,29 @@ h2 {
   margin-top: 4px;
 }
 
+.practice-header {
+  position: sticky;
+  top: 0;
+  z-index: 13;
+  padding: 10px 0;
+  background: linear-gradient(135deg, #eff6ff, #f0f9ff);
+}
+
+.practice-header .practice-toolbar {
+  position: static;
+  z-index: auto;
+  padding: 0 0 14px;
+  background: transparent;
+}
+
 .practice-toolbar {
   display: flex;
   align-items: end;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px;
-  padding-bottom: 14px;
+  padding: 10px 0 14px;
+  background: linear-gradient(135deg, #eff6ff, #f0f9ff);
 }
 
 .practice-controls {
@@ -609,6 +666,45 @@ h2 {
   outline: none;
 }
 
+.lyric-answer {
+  display: inline-block;
+  min-width: 4ch;
+  max-width: 100%;
+  padding: 0 4px;
+  border: 0;
+  border-bottom: 2px solid #38bdf8;
+  border-radius: 4px;
+  color: #2563eb;
+  background: #f0f9ff;
+  font: inherit;
+  line-height: inherit;
+  text-align: center;
+}
+
+.lyric-answer:focus-visible {
+  outline: 2px solid #0284c7;
+  outline-offset: 2px;
+}
+
+.lyric-answer.is-incorrect,
+.lyric-answer[data-live-state="incorrect"] {
+  border-color: #dc2626;
+  color: #b91c1c;
+  background: #fee2e2;
+}
+
+.lyric-answer[data-live-state="correct"] {
+  border-color: #16a34a;
+  color: #166534;
+  background: #f0fdf4;
+}
+
+.lyric-answer:disabled {
+  color: #1e3a8a;
+  background: #e0f2fe;
+  opacity: 1;
+}
+
 .revealed-word {
   border-radius: 4px;
   color: #1e3a8a;
@@ -616,14 +712,36 @@ h2 {
 }
 
 .practice-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 12;
+  margin-top: 8px;
+  border-top: 1px solid #bfdbfe;
+  color: #64748b;
+  background: rgb(239 246 255 / 96%);
+  font-size: 0.8rem;
+}
+
+.practice-footer-content {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 8px;
-  color: #64748b;
-  font-size: 0.8rem;
+  width: min(1200px, 100%);
+  margin: 0 auto;
+  padding: 10px 0;
+}
+
+.practice-footer .practice-navigation,
+.practice-footer .game-session-actions {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.practice-footer .game-session-actions {
+  justify-content: center;
+  text-align: center;
 }
 
 .practice-footer p {
@@ -688,6 +806,62 @@ body.mode-active .practice-lyrics {
   margin: 0;
   overflow-y: auto;
   border-radius: 0;
+}
+
+body.mode-active .practice,
+.practice:fullscreen {
+  padding: 0;
+}
+
+body.mode-active .practice > *,
+.practice:fullscreen > * {
+  width: min(1200px, calc(100% - 40px));
+}
+
+body.mode-active .practice > .practice-header,
+.practice:fullscreen > .practice-header,
+body.mode-active .practice > .practice-footer,
+.practice:fullscreen > .practice-footer {
+  width: 100%;
+  margin-right: 0;
+  margin-left: 0;
+}
+
+body.mode-active .practice-header,
+.practice:fullscreen .practice-header {
+  padding: 10px 20px;
+  border-bottom: 1px solid #bfdbfe;
+  background: rgb(239 246 255 / 96%);
+  box-shadow: 0 4px 12px rgb(37 99 235 / 8%);
+  backdrop-filter: blur(12px);
+}
+
+body.mode-active .practice-footer,
+.practice:fullscreen .practice-footer {
+  margin-top: 0;
+  padding: 10px 20px;
+  backdrop-filter: blur(12px);
+}
+
+body.mode-active .practice-footer-content,
+.practice:fullscreen .practice-footer-content {
+  padding: 0;
+}
+
+body.mode-active .practice-header > .section-heading,
+.practice:fullscreen .practice-header > .section-heading,
+body.mode-active .practice-header > .practice-toolbar,
+.practice:fullscreen .practice-header > .practice-toolbar {
+  width: min(1200px, 100%);
+  margin-right: auto;
+  margin-left: auto;
+}
+
+body.mode-active .practice.is-validating > .practice-header,
+.practice:fullscreen.is-validating > .practice-header,
+body.mode-active .practice.is-validating > .practice-footer,
+.practice:fullscreen.is-validating > .practice-footer {
+  background: rgb(239 246 255 / 78%);
 }
 
 dialog {
@@ -945,6 +1119,147 @@ dialog select:focus {
   }
 }
 
+.wled-settings {
+  margin: 0 0 16px;
+  border: 1px solid #bfdbfe;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 65%);
+}
+
+.wled-settings summary {
+  padding: 10px 14px;
+  color: #1d4ed8;
+  cursor: pointer;
+  font-weight: 750;
+}
+
+.wled-help,
+.wled-status {
+  margin: 0 14px 10px;
+  color: #64748b;
+  font-size: 0.8rem;
+}
+
+.wled-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 0 14px 12px;
+}
+
+.wled-grid fieldset {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid #dbeafe;
+  border-radius: 8px;
+}
+
+.wled-grid legend {
+  padding: 0 4px;
+  color: #1e3a8a;
+  font-weight: 750;
+}
+
+.wled-grid label {
+  display: grid;
+  gap: 4px;
+  color: #475569;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.wled-grid input[type="text"] {
+  width: 100%;
+  padding: 7px 9px;
+  border: 1px solid #bfdbfe;
+  border-radius: 7px;
+  color: #172554;
+  background: #fff;
+}
+
+.wled-grid .wled-enabled {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.wled-settings > .button {
+  margin: 0 14px 10px;
+}
+
+.wled-test-panel {
+  display: grid;
+  gap: 10px;
+  margin: 0 14px 12px;
+  padding: 12px;
+  border: 1px solid #dbeafe;
+  border-radius: 8px;
+  background: #f8fbff;
+}
+
+.wled-result-field {
+  display: grid;
+  gap: 4px;
+  color: #475569;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.wled-result-field select {
+  width: 100%;
+  padding: 7px 9px;
+  border: 1px solid #bfdbfe;
+  border-radius: 7px;
+  color: #172554;
+  background: #fff;
+}
+
+.wled-test-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.wled-test-actions .button:disabled {
+  cursor: default;
+  opacity: 0.45;
+  transform: none;
+}
+
+.wled-test-panel .wled-help {
+  margin: 0;
+}
+
+.wled-simulation-preview {
+  display: grid;
+  place-items: center;
+  min-height: 96px;
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+  color: #fff;
+  background: #eff6ff;
+  font-weight: 750;
+  transition: none;
+}
+
+.wled-simulation-preview.is-blue {
+  background: rgb(0 80 255);
+}
+
+.wled-simulation-preview.is-correct {
+  background: rgb(0 180 80);
+}
+
+.wled-simulation-preview.is-wrong {
+  background: rgb(255 60 60);
+}
+
+.wled-status.is-error {
+  color: #b91c1c;
+}
+
 .leaderboard {
   margin: 0 0 14px;
   border: 1px solid #bfdbfe;
@@ -1146,7 +1461,18 @@ dialog select:focus {
   }
 }
 
+@media (max-width: 700px) {
+  .wled-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .practice.is-validating::after {
+    animation: none;
+    background: var(--validation-result-color);
+  }
+
   .button,
   .hero-decoration span {
     animation: none;

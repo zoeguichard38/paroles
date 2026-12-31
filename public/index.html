@@ -68,6 +68,43 @@
             <input id="import-file" type="file" accept=".json,application/json" hidden />
           </div>
         </div>
+        <details class="wled-settings" id="wled-settings">
+          <summary>Configuration WLED</summary>
+          <p class="wled-help">Configurez les deux lumières du réseau local. Les identifiants éventuels restent côté serveur.</p>
+          <div class="wled-grid">
+            <fieldset>
+              <legend>WLED 1</legend>
+              <label>Nom<input id="wled-name-1" type="text" autocomplete="off" /></label>
+              <label>Adresse IP ou nom mDNS<input id="wled-address-1" type="text" placeholder="192.168.1.50" autocomplete="off" /></label>
+              <label>Animation bleue<input id="wled-effect-1" type="text" value="Breathe" autocomplete="off" /></label>
+              <label class="wled-enabled"><input id="wled-enabled-1" type="checkbox" /> Actif</label>
+            </fieldset>
+            <fieldset>
+              <legend>WLED 2</legend>
+              <label>Nom<input id="wled-name-2" type="text" autocomplete="off" /></label>
+              <label>Adresse IP ou nom mDNS<input id="wled-address-2" type="text" placeholder="192.168.1.51" autocomplete="off" /></label>
+              <label>Animation bleue<input id="wled-effect-2" type="text" value="Breathe" autocomplete="off" /></label>
+              <label class="wled-enabled"><input id="wled-enabled-2" type="checkbox" /> Actif</label>
+            </fieldset>
+          </div>
+          <button class="button button-secondary" id="save-wled" type="button">Enregistrer les WLED</button>
+          <div class="wled-test-panel">
+            <label class="wled-result-field">
+              Résultat à simuler
+              <select id="wled-simulation-result">
+                <option value="true">Juste (vert)</option>
+                <option value="false">Faux (rouge)</option>
+              </select>
+            </label>
+            <div class="wled-test-actions">
+              <button class="button button-secondary" id="simulate-wled-screen" type="button">Simuler à l’écran</button>
+              <button class="button button-secondary" id="test-wled" type="button">Tester les WLED</button>
+            </div>
+            <p class="wled-help">La simulation à l’écran ne contacte aucun appareil. Le test utilise la configuration enregistrée et restaure les lumières.</p>
+            <div class="wled-simulation-preview" id="wled-simulation-preview" aria-hidden="true" hidden></div>
+          </div>
+          <p class="wled-status" id="wled-status" role="status" aria-live="polite"></p>
+        </details>
         <p class="data-status" id="data-status" role="status" aria-live="polite" hidden></p>
         <div id="song-list" class="song-list"></div>
         <nav class="pagination" id="pagination" aria-label="Pagination des chansons" hidden>
@@ -78,6 +115,7 @@
       </section>
 
       <section class="practice" id="practice" aria-labelledby="practice-title" hidden>
+        <div class="practice-header">
         <div class="section-heading">
           <div>
             <p class="eyebrow" id="practice-eyebrow">Mode entraînement</p>
@@ -110,20 +148,24 @@
             <button class="button button-secondary" id="reveal-all" type="button">Tout révéler</button>
           </div>
         </div>
-        <div class="practice-navigation" id="practice-navigation" aria-label="Navigation entre les chansons">
-          <button class="button button-secondary" id="previous-song" type="button">← Précédent</button>
-          <p class="practice-position" id="practice-position" aria-live="polite"></p>
-          <button class="button button-secondary" id="next-song" type="button">Suivant →</button>
         </div>
         <div class="practice-video" id="practice-video" hidden></div>
         <div class="practice-lyrics" id="practice-lyrics" tabindex="0"></div>
         <div class="practice-footer">
-          <p id="practice-message"></p>
-          <p class="practice-progress" id="practice-progress"></p>
+          <div class="practice-footer-content">
+            <p id="practice-message"></p>
+            <p class="practice-progress" id="practice-progress"></p>
+            <div class="practice-navigation" id="practice-navigation" aria-label="Navigation entre les chansons">
+              <button class="button button-secondary" id="previous-song" type="button">← Précédent</button>
+              <p class="practice-position" id="practice-position" aria-live="polite"></p>
+              <button class="button button-secondary" id="next-song" type="button">Suivant →</button>
+            </div>
+          </div>
         </div>
       </section>
 
       <section class="practice is-game" id="game-session" aria-labelledby="game-session-title" hidden>
+        <div class="practice-header">
         <div class="section-heading">
           <div>
             <p class="eyebrow">Mode jeu · 2 chansons par participant</p>
@@ -134,6 +176,7 @@
             <button class="button button-secondary" id="game-toggle-fullscreen" type="button">Plein écran</button>
             <button class="icon-button" id="game-close" type="button" aria-label="Fermer la partie">×</button>
           </div>
+        </div>
         </div>
         <details class="leaderboard" id="game-leaderboard" open>
           <summary>Classement</summary>
@@ -171,15 +214,15 @@
               </select>
             </label>
             <p class="game-points-preview" id="game-turn-preview"></p>
+            <label class="game-points-field">
+              Mode de jeu
+              <select id="game-input-mode">
+                <option value="click">Clic sur les tirets</option>
+                <option value="type">Écrire les mots manquants</option>
+              </select>
+            </label>
             <button class="button button-primary" id="validate-song" type="button">Valider la chanson</button>
           </div>
-        </div>
-        <div class="game-session-actions" id="game-session-actions" hidden>
-          <button class="button button-secondary" id="game-back-to-song" type="button">Modifier la chanson</button>
-          <button class="button button-primary" id="game-validate-correct" type="button">Valider les paroles</button>
-          <button class="button button-secondary" id="game-validate-wrong" type="button">Mots incorrects</button>
-          <button class="button button-primary" id="game-next-player" type="button">Joueur suivant</button>
-          <button class="button button-secondary" id="game-undo-validation" type="button">Annuler la validation</button>
         </div>
         <div class="game-session-finished" id="game-session-finished" hidden>
           <h3>Partie terminée</h3>
@@ -189,8 +232,17 @@
         <div class="practice-video" id="game-session-video" hidden></div>
         <div class="practice-lyrics" id="game-session-lyrics" tabindex="0"></div>
         <div class="practice-footer" id="game-session-footer">
-          <p id="game-session-message"></p>
-          <p class="practice-progress" id="game-session-progress"></p>
+          <div class="practice-footer-content">
+            <p id="game-session-message"></p>
+            <p class="practice-progress" id="game-session-progress"></p>
+            <div class="game-session-actions" id="game-session-actions" hidden>
+              <button class="button button-secondary" id="game-back-to-song" type="button">Modifier la chanson</button>
+              <button class="button button-primary" id="game-validate-correct" type="button">Valider les paroles</button>
+              <button class="button button-secondary" id="game-validate-wrong" type="button">Mots incorrects</button>
+              <button class="button button-primary" id="game-next-player" type="button">Joueur suivant</button>
+              <button class="button button-secondary" id="game-undo-validation" type="button">Annuler la validation</button>
+            </div>
+          </div>
         </div>
       </section>
     </main>
@@ -255,5 +307,6 @@
 
     <script type="module" src="/js/app.js"></script>
     <script type="module" src="/js/gameSessionApp.js"></script>
+    <script type="module" src="/js/wledSettings.js"></script>
   </body>
 </html>

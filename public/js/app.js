@@ -30,6 +30,9 @@ import {
   savePresenter,
 } from './presenter.js';
 import { getYouTubeEmbedUrl, getYouTubeVideoId, normalizeYouTubeUrl } from './youtube.js';
+import { fetchRemoteLibrary, pushRemoteLibrary } from './remoteLibrary.js';
+
+const SERVER_SYNC_KEY = 'paroles.server-synced.v1';
 
 const state = {
   songs: loadSongs(localStorage),
@@ -44,6 +47,10 @@ const state = {
   practice: null,
   gameFilter: false,
 };
+
+let serverReady = false;
+let serverSyncTimer = null;
+let serverSyncQueue = Promise.resolve();
 
 const elements = {
   addSong: document.querySelector('#add-song'),
@@ -367,6 +374,7 @@ function persist() {
   state.page = 1;
   exitFullscreen();
   saveSongs(localStorage, state.songs);
+  scheduleServerSync();
   render();
 }
 
@@ -484,6 +492,47 @@ function showDataStatus(message, isError = false) {
   elements.dataStatus.classList.toggle('is-error', isError);
 }
 
+function scheduleServerSync() {
+  if (!serverReady) {
+    return;
+  }
+  clearTimeout(serverSyncTimer);
+  serverSyncTimer = setTimeout(() => {
+    const songs = state.songs;
+    const presenter = state.presenter;
+    serverSyncQueue = serverSyncQueue
+      .catch(() => {})
+      .then(() => pushRemoteLibrary(songs, presenter))
+      .catch(() => showDataStatus('Serveur indisponible : modification conservée localement.', true));
+  }, 150);
+}
+
+async function initializeLibrary() {
+  const initialSongs = state.songs;
+  const initialPresenter = state.presenter;
+  try {
+    let remoteLibrary = await fetchRemoteLibrary();
+    const hasLocalChanges = state.songs !== initialSongs || state.presenter !== initialPresenter;
+    const shouldMigrate = !hasLocalChanges
+      && remoteLibrary.songs.length === 0
+      && state.songs.length > 0
+      && localStorage.getItem(SERVER_SYNC_KEY) !== 'true';
+    if (hasLocalChanges || shouldMigrate) {
+      remoteLibrary = await pushRemoteLibrary(state.songs, state.presenter);
+    }
+    state.songs = remoteLibrary.songs;
+    state.presenter = remoteLibrary.presenter;
+    saveSongs(localStorage, state.songs);
+    savePresenter(localStorage, state.presenter);
+    localStorage.setItem(SERVER_SYNC_KEY, 'true');
+    serverReady = true;
+    elements.currentPresenter.value = state.presenter;
+    render();
+  } catch {
+    serverReady = false;
+  }
+}
+
 function exportLibraryData() {
   const data = createLibraryExport(state.songs, state.presenter);
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
@@ -515,6 +564,7 @@ async function importLibraryData(file) {
   state.dialogMissingWordIndexes = null;
   saveSongs(localStorage, state.songs);
   savePresenter(localStorage, state.presenter);
+  scheduleServerSync();
   elements.currentPresenter.value = state.presenter;
   elements.currentPresenter.setCustomValidity('');
   elements.search.value = '';
@@ -525,9 +575,14 @@ async function importLibraryData(file) {
 }
 
 window.addEventListener('paroles:presenter-changed', (event) => {
-  state.presenter = normalizePresenter(event.detail?.presenter);
+  const nextPresenter = normalizePresenter(event.detail?.presenter);
+  const presenterChanged = state.presenter !== nextPresenter;
+  state.presenter = nextPresenter;
   elements.currentPresenter.value = state.presenter;
   elements.currentPresenter.setCustomValidity('');
+  if (presenterChanged) {
+    scheduleServerSync();
+  }
 });
 elements.exportLibrary.addEventListener('click', exportLibraryData);
 elements.importLibrary.addEventListener('click', () => elements.importFile.click());
@@ -571,6 +626,7 @@ elements.currentPresenter.addEventListener('input', (event) => {
   state.presenter = normalizePresenter(event.target.value);
   state.page = 1;
   savePresenter(localStorage, state.presenter);
+  scheduleServerSync();
   if (state.practice?.mode === 'game') {
     const song = state.songs.find((item) => item.id === state.practice.songId);
     if (!song || !isSamePresenter(song.presenter, state.presenter)) {
@@ -769,3 +825,4 @@ if (typeof elements.practice.requestFullscreen !== 'function') {
 }
 updateFullscreenButton();
 render();
+initializeLibrary();
